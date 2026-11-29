@@ -134,6 +134,17 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
     } catch (e: any) { setError(e.message); } finally { setSaving(false); }
   }, [emailDraft, leadId, load]);
 
+  const removeLead = useCallback(async (email: string) => {
+    if (!window.confirm(`Delete ${email} from the contact list? Their activity history goes too. This cannot be undone.`)) return;
+    setSaving(true); setError(null);
+    try {
+      const res = await fetch(`/api/admin/leads/profile?id=${encodeURIComponent(leadId)}&email=${encodeURIComponent(email)}`, { method: "DELETE" });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Delete failed.");
+      onClose();
+    } catch (e: any) { setError(e.message); } finally { setSaving(false); }
+  }, [leadId, onClose]);
+
   const l = data?.lead;
   const cf = (l?.customFields && typeof l.customFields === "object" && !Array.isArray(l.customFields) ? l.customFields : {}) as Record<string, any>;
   const initials = [l?.firstName, l?.lastName].filter(Boolean).map((s: string) => s[0]).join("").toUpperCase()
@@ -208,6 +219,7 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
                   {l.leadSource && <li className="text-subtle">Source: {l.leadSource}</li>}
                   {l.estimatedValue != null && <li className="text-subtle">Est. value ${l.estimatedValue.toLocaleString()}</li>}
                 </ul>
+                <button type="button" disabled={saving} onClick={() => removeLead(l.email)} className="mt-3 text-[12px] text-red-700 underline hover:text-red-900 disabled:opacity-50">Delete this contact</button>
               </div></section>
 
               {data.score && (

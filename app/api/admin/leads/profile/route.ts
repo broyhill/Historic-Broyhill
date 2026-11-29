@@ -125,3 +125,26 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+
+// Remove one contact. DELETE ?id=...&email=... — the email must match the
+// record, so a mistyped id cannot delete someone else. Activities and journey
+// runs go with it (ON DELETE CASCADE); nothing else is touched.
+export async function DELETE(request: Request) {
+  try {
+    const params = new URL(request.url).searchParams;
+    const id = params.get("id") || "";
+    const email = (params.get("email") || "").trim().toLowerCase();
+    if (!id || !email) return NextResponse.json({ error: "id and email required" }, { status: 400 });
+
+    const lead = await prisma.leadProfile.findUnique({ where: { id }, select: { id: true, email: true } });
+    if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+    if (lead.email.trim().toLowerCase() !== email) {
+      return NextResponse.json({ error: "Email does not match this contact." }, { status: 409 });
+    }
+
+    await prisma.leadProfile.delete({ where: { id } });
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
