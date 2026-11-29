@@ -78,9 +78,10 @@ export async function GET(request: Request) {
   }
 }
 
-// Inline edits from the profile modules. PATCH { id, customFields?, notes? }
+// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email? }
 // merges the given keys into lead.customFields (null deletes a key) so the
-// enrichment modules stay revisable by hand.
+// enrichment modules stay revisable by hand. `email` replaces the contact's
+// address; it must be a valid address that no other contact already uses.
 export async function PATCH(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
@@ -97,13 +98,51 @@ export async function PATCH(request: Request) {
         if (v === null) delete base[k]; else base[k] = v;
       }
     }
+    let email: string | undefined;
+    if (body.email !== undefined) {
+      const next = typeof body.email === "string" ? body.email.trim() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next) || next.length > 254) {
+        return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+      }
+      const taken = await prisma.leadProfile.findFirst({
+        where: { email: { equals: next, mode: "insensitive" }, NOT: { id } },
+        select: { id: true },
+      });
+      if (taken) return NextResponse.json({ error: "Another contact already uses that email." }, { status: 409 });
+      email = next;
+    }
+
     await prisma.leadProfile.update({
       where: { id },
       data: {
+        ...(email ? { email } : {}),
         customFields: base as Prisma.InputJsonValue,
         ...(typeof body.notes === "string" ? { notes: body.notes.slice(0, 5000) } : {}),
       },
     });
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+
+// Remove one contact. DELETE ?id=...&email=... — the email must match the
+// record, so a mistyped id cannot delete someone else. Activities and journey
+// runs go with it (ON DELETE CASCADE); nothing else is touched.
+export async function DELETE(request: Request) {
+  try {
+    const params = new URL(request.url).searchParams;
+    const id = params.get("id") || "";
+    const email = (params.get("email") || "").trim().toLowerCase();
+    if (!id || !email) return NextResponse.json({ error: "id and email required" }, { status: 400 });
+
+    const lead = await prisma.leadProfile.findUnique({ where: { id }, select: { id: true, email: true } });
+    if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
+    if (lead.email.trim().toLowerCase() !== email) {
+      return NextResponse.json({ error: "Email does not match this contact." }, { status: 409 });
+    }
+
+    await prisma.leadProfile.delete({ where: { id } });
     return NextResponse.json({ success: true });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

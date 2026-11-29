@@ -118,6 +118,33 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
     } catch (e: any) { setError(e.message); } finally { setSaving(false); }
   }, [leadId, load]);
 
+  const [emailDraft, setEmailDraft] = useState<string | null>(null);
+  const saveEmail = useCallback(async () => {
+    if (emailDraft === null) return;
+    setSaving(true); setError(null);
+    try {
+      const res = await fetch("/api/admin/leads/profile", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: leadId, email: emailDraft }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Save failed.");
+      setEmailDraft(null);
+      await load();
+    } catch (e: any) { setError(e.message); } finally { setSaving(false); }
+  }, [emailDraft, leadId, load]);
+
+  const removeLead = useCallback(async (email: string) => {
+    if (!window.confirm(`Delete ${email} from the contact list? Their activity history goes too. This cannot be undone.`)) return;
+    setSaving(true); setError(null);
+    try {
+      const res = await fetch(`/api/admin/leads/profile?id=${encodeURIComponent(leadId)}&email=${encodeURIComponent(email)}`, { method: "DELETE" });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Delete failed.");
+      onClose();
+    } catch (e: any) { setError(e.message); } finally { setSaving(false); }
+  }, [leadId, onClose]);
+
   const l = data?.lead;
   const cf = (l?.customFields && typeof l.customFields === "object" && !Array.isArray(l.customFields) ? l.customFields : {}) as Record<string, any>;
   const initials = [l?.firstName, l?.lastName].filter(Boolean).map((s: string) => s[0]).join("").toUpperCase()
@@ -171,12 +198,28 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
               <section className="ibox"><div className="ibox-content">
                 <h4 className="text-[12px] font-semibold text-muted uppercase tracking-wide mb-1.5">Contact</h4>
                 <ul className="text-[13px] space-y-1">
-                  <li><a href={`mailto:${l.email}`} className="text-info hover:underline">{l.email}</a></li>
+                  {emailDraft === null ? (
+                    <li className="flex flex-wrap items-center gap-x-2">
+                      <a href={`mailto:${l.email}`} className="text-info hover:underline break-all">{l.email}</a>
+                      <button type="button" onClick={() => setEmailDraft(l.email)} className="text-[12px] text-subtle underline hover:text-ink">Change</button>
+                    </li>
+                  ) : (
+                    <li>
+                      <form onSubmit={(e) => { e.preventDefault(); saveEmail(); }} className="flex flex-wrap items-center gap-2">
+                        <label className="sr-only" htmlFor="lead-email">Email</label>
+                        <input id="lead-email" type="email" required autoFocus value={emailDraft} onChange={(e) => setEmailDraft(e.target.value)}
+                          className="min-w-0 flex-1 rounded border border-line px-2 py-1 text-[13px] text-ink" />
+                        <button type="submit" disabled={saving} className="rounded bg-accent px-2.5 py-1 text-[12px] font-semibold text-white disabled:opacity-60">Save</button>
+                        <button type="button" onClick={() => { setEmailDraft(null); setError(null); }} className="text-[12px] text-subtle underline hover:text-ink">Cancel</button>
+                      </form>
+                    </li>
+                  )}
                   {l.phone && <li><a href={`tel:${l.phone}`} className="text-ink">{l.phone}</a></li>}
                   {l.companyLinkedin && <li><a href={l.companyLinkedin} target="_blank" rel="noopener noreferrer" className="text-info hover:underline">Company LinkedIn ↗</a></li>}
                   {l.leadSource && <li className="text-subtle">Source: {l.leadSource}</li>}
                   {l.estimatedValue != null && <li className="text-subtle">Est. value ${l.estimatedValue.toLocaleString()}</li>}
                 </ul>
+                <button type="button" disabled={saving} onClick={() => removeLead(l.email)} className="mt-3 text-[12px] text-red-700 underline hover:text-red-900 disabled:opacity-50">Delete this contact</button>
               </div></section>
 
               {data.score && (
