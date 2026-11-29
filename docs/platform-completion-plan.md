@@ -32,7 +32,26 @@ What has to happen in XSELLNET before Historic Broyhill can move in, from the re
 5. Give the console a place to manage a contact list.
 6. Add an owner's view across all of Ed's companies. The console works one tenant at a time.
 
-Not yet decided: the list of companies going under the umbrella and their order, and whether a person who appears in more than one company is one shared record or separate records per company. XSELLNET seals each tenant off, so today they would be separate.
+### Design: consolidate, but isolate per tenant (Ed, 2026-11-29)
+
+Ed's direction: consolidate, but isolate per tenant, so that data is appended and maintained in one place, the way BroyhillGOP is run on Hetzner. One database and one codebase for the commercial companies, in three layers:
+
+| Layer | What is in it | Who can see it |
+|---|---|---|
+| Shared reference | Data added once that every company benefits from: appended consumer data, industry codes, templates | Every tenant can read it; none can change it |
+| Per-tenant, sealed | Each company's own contacts, messages, approvals and consent records | Only that company. The database itself refuses the rest |
+| Owner's view | The cross-company picture: what is waiting, what went out, one person across companies | Ed only |
+
+Why: a new data source is appended once instead of per company; a fix to unsubscribe handling, approvals or the database is made once; there is one backup and one place to audit. Separate copies drift: the Mia cookbook repository is a copy of this app from 2026-10-22 and is 214 commits behind it.
+
+A person who appears in more than one company keeps a separate sealed record in each. The owner's view links them. Companies never see each other's data.
+
+Two conditions:
+
+1. **Commercial companies do not share a database with BroyhillGOP.** Same design, separate database. XSELLNET's own client brief records that campaign-finance-derived names cannot be used commercially, and its documents mark the BroyhillGOP servers as off-limits for its engine.
+2. **XSELLNET's isolation has a gap to close first.** Its database enforces tenant isolation on about 35 tables, but the 12 governance tables added in its migration 0015 are not covered.
+
+Not yet decided: the list of companies going under the umbrella and their order.
 
 Until XSELLNET can take a tenant, nothing here is switched off or removed.
 
