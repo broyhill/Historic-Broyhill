@@ -44,7 +44,7 @@ and class reunions, retirement parties, corporate celebrations.
 
 ## People (from staff bios)
 - **Ed Broyhill**, owner: converted the old schoolhouse; invests in small businesses.
-- **Kristin Johnson**: suite inquiries. A "Kristin" co-hosts the H.B. Studio Podcast per Instagram; same person `[CONFIRM]`.
+- **Sonja Kennedy**, Event Director: events and suite inquiries (Ed, 2026-11-29).
 - **Shannon D. Mitchell**, office manager. Her bio gives two start dates; `[CONFIRM]` which to publish.
 - **Chad M. Conner**, groundskeeper since July 2006.
 
@@ -55,7 +55,7 @@ meetings" to monthly gatherings of 100+). Tenant categories: accountants, counse
 insurance, legal.
 
 ## Contact, booking, forms
-- Info@Broyhill.net · Kristin@Broyhill.net (suites) · 336-793-1191 · 3540 Clemmons Road, Suite 111, Clemmons, NC 27012
+- Info@Broyhill.net · 336-793-1191 · 3540 Clemmons Road, Suite 111, Clemmons, NC 27012
 - Instagram: instagram.com/HistoricBroyhill · **Facebook: web.facebook.com/thebroyhill** (found on the podcast page)
 - Book Now: broyhill.skedda.com/booking (site-wide; not per room)
 - Request a Tour form (office tours): company, name, email, phone, # employees, # offices desired, move-in date,
@@ -72,7 +72,7 @@ only the 12 latest posts show; the rest need Ed's login or an export.
 | 2024-06-10 | `p/C8Cm5_nsyvZ` | Packed hall, orchestra: Bingham Art Series concert, Salem community orchestra, Shallow Ford Foundation. | Event Spaces (event in use) |
 | 2024-12-08 | `reel/DDVMEj9vo2x` | Holiday wreath on the front door; Shallow Ford Foundation holiday event. | Heritage / seasonal |
 | 2024-11-27 | `p/DC4y-W4uwbY` | Logo with an archival black-and-white photo (Thanksgiving post). | Heritage (ask Ed for the original archival photo) |
-| 2024-03-26 | `reel/C4-PXPhq9dV` | Boardroom table close-up; H.B. Studio Podcast launch (Kristin and Tim). | Podcast |
+| 2024-03-26 | `reel/C4-PXPhq9dV` | Boardroom table close-up; H.B. Studio Podcast launch. | Podcast |
 | 2024-09-14 | `p/C_62pVuA785` | Recording setup at the boardroom table; Rotary District 7690. | Podcast |
 | 2024-06-18 | `reel/C8W8GGBARnQ` | "WELCOME" graphic; HB podcast, Rotary, Chamber hashtags. | — |
 | 2025-03-30 | `p/DH2A6ijAZdw` | Studio desk: mics, headphones, keyboard, boxwood wall. First Nimble Youth session; engineer Tim Johnson. | **Podcast Studio** |
@@ -89,11 +89,10 @@ candidates: the checkerboard foyer, the concert crowd (shows real capacity in us
 - Office-suites copy is repeated word for word in the event section; About Us appears twice.
 - Typos: "We officer rentals", "It's hallways speak", "is a more than a building", "packed of history", a stray "p****lease".
 - The Dock lives at `/event-space-2/`; page title is just "Broyhill".
-- Virtual Office email labeled Info@ links to Kristin@.
+- Virtual Office email link does not match its Info@ label.
 
 ## Owner updates since this inventory (2026-11-29, Ed)
-- Kristin Johnson is no longer with Historic Broyhill. Office-suite inquiries go to Sonja Kennedy,
-  Event Director: 336-908-8382, bledsoesonja1@gmail.com. Do not publish Kristin@Broyhill.net.
+- Office-suite inquiries go to Sonja Kennedy, Event Director: 336-908-8382, bledsoesonja1@gmail.com.
 - Skedda is delayed (Ed, 2026-11-29) and removed from the site. `broyhill.skedda.com/booking`
   redirects to Skedda's home page (checked 2026-11-29). Booking requests use the site's own `/book` page.
   The lines above record what www.broyhill.net showed on 2026-10-14 and are kept as found.
