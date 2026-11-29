@@ -134,6 +134,22 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
     } catch (e: any) { setError(e.message); } finally { setSaving(false); }
   }, [emailDraft, leadId, load]);
 
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const saveName = useCallback(async () => {
+    if (nameDraft === null) return;
+    setSaving(true); setError(null);
+    try {
+      const res = await fetch("/api/admin/leads/profile", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: leadId, name: nameDraft }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Save failed.");
+      setNameDraft(null);
+      await load();
+    } catch (e: any) { setError(e.message); } finally { setSaving(false); }
+  }, [nameDraft, leadId, load]);
+
   const removeLead = useCallback(async (email: string) => {
     if (!window.confirm(`Delete ${email} from the contact list? Their activity history goes too. This cannot be undone.`)) return;
     setSaving(true); setError(null);
@@ -170,9 +186,23 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
             {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="text-xl font-semibold text-ink font-serif">
-              {l ? ([l.salutation, l.firstName, l.middleName, l.lastName].filter(Boolean).join(" ") || l.name || l.email) : "Loading…"}
-            </h2>
+            {nameDraft === null ? (
+              <h2 className="text-xl font-semibold text-ink font-serif">
+                {l ? ([l.salutation, l.firstName, l.middleName, l.lastName].filter(Boolean).join(" ") || l.name || l.email) : "Loading…"}
+                {l && (
+                  <button type="button" onClick={() => setNameDraft([l.salutation, l.firstName, l.middleName, l.lastName].filter(Boolean).join(" ") || l.name || "")}
+                    className="ml-2 align-middle font-sans text-[12px] font-normal text-subtle underline hover:text-ink">Change</button>
+                )}
+              </h2>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); saveName(); }} className="flex flex-wrap items-center gap-2">
+                <label className="sr-only" htmlFor="lead-name">Name</label>
+                <input id="lead-name" type="text" required autoFocus maxLength={200} value={nameDraft} onChange={(e) => setNameDraft(e.target.value)}
+                  className="min-w-0 flex-1 rounded border border-line px-2 py-1 text-[15px] text-ink" />
+                <button type="submit" disabled={saving} className="rounded bg-accent px-2.5 py-1 text-[12px] font-semibold text-white disabled:opacity-60">Save</button>
+                <button type="button" onClick={() => { setNameDraft(null); setError(null); }} className="text-[12px] text-subtle underline hover:text-ink">Cancel</button>
+              </form>
+            )}
             <p className="text-[13px] text-muted">
               {[l?.company, [l?.city, l?.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
             </p>
