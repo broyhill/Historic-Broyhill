@@ -4,7 +4,7 @@
 
 export const VENUE_FACTS = `Historic Broyhill, 3540 Clemmons Road, Suite 111, Clemmons, NC 27012. A 1920s school building converted to offices and event space around 2006.
 Event rooms: Magnolia Room, The Boardrooms, The Dock, The Loft. Also: executive office suites, a Virtual Office Program ($150/month, 12-month term), The HB Podcast Studio, and an on-site hotel suite for guests (partner hotels handle overflow).
-Contact: 336-793-1191, Info@Broyhill.net (general), bledsoesonja1@gmail.com (office suite inquiries). Booking requests go through the website's request-a-date page (/book) and are confirmed by the venue team. Instagram: @historicbroyhill.
+Contact: 336-793-1191, Info@Broyhill.net (general), Sonja@Broyhill.net (office suite inquiries). Booking requests go through the website's request-a-date page (/book) and are confirmed by the venue team. Instagram: @historicbroyhill.
 NOT known, so never state or imply: room capacities or sizes, hours, hotel suite name/rates/beds/availability, event dates, availability, discounts, testimonials, staff titles. If asked or tempted, say the team will follow up with specifics.`;
 
 export const CONSOLE_MAP = `The Operations Console pages: Dashboard (counts), Leads (directory, enrichment, scoring), Review Queue (outreach drafts waiting for a human to approve), Broadcasts (published history), Email campaigns and the Email Studio (compose, subject lines, rewrite), Templates (email, SMS and MMS starters with built-in rule checks), Social Posts, Video Studio, Photos (library of venue photos and videos, in folders), Ask (this assistant).
