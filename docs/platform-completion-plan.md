@@ -42,7 +42,7 @@ How the states were determined: three read-only code audits plus read-only check
 |---|---|---|---|
 | Home, Heritage, Event Spaces, room pages, Packages, Enhancements, Team Building, Gallery, Accommodations, Office Suites, Contact, Spanish page | `app/*/page.tsx` | LIVE | Room sizes, some capacities and hours still `[CONFIRM]` |
 | Sitemap, robots, venue schema for search engines | `app/sitemap.ts`, `app/robots.ts`, `lib/site.ts` | LIVE | Points at the `.vercel.app` address; no custom domain |
-| Availability calendar | `app/availability`, `lib/venue-db.ts` | PARTIAL | Shows sample data until staff enter real blocks; none entered |
+| Availability calendar | `app/availability`, `lib/venue-db.ts` | PARTIAL | Starts from sample dates and a "sample" label, then lays staff blocks on top. Entering blocks does not remove the sample dates |
 | Request a date | `/book`, `app/api/express-book` | LIVE | Does not check the date is actually open |
 | Inquiry form | `InquiryForm`, `app/api/capture`, `lib/capture.ts` | LIVE | Saves the lead and stages an AI draft. Emails no one |
 | In-person NFC registry | `/capture` | LIVE | Same pipeline as the inquiry form |
@@ -98,7 +98,7 @@ How the states were determined: three read-only code audits plus read-only check
 | Function | Where | State | Note |
 |---|---|---|---|
 | Send a text | `lib/send.ts` (Twilio) | OFF | Only from a journey in automatic mode; needs Twilio keys |
-| Opt-in check | `lib/journey-runner.ts` | LIVE | Requires the "SMS opt-in" tag |
+| Opt-in check | `lib/journey-runner.ts` | PARTIAL | Requires the "SMS opt-in" tag, but only reads tags saved as text. Tags saved as a list from the staff contact editor are not recognized, so an opted-in contact edited by staff fails the check |
 | STOP replies, carrier registration | none | STUB | Not built |
 | Text studio | `PlannedStudioPanel` | STUB | |
 
@@ -215,7 +215,7 @@ Eight phases, numbered 0 to 7, in order. Each ends with a stated proof. Size is 
 
 | # | Work | Size |
 |---|---|---|
-| 4.1 | Carrier registration and STOP handling, then texting from the console | M, needs a Twilio account decision |
+| 4.1 | Carrier registration and STOP handling, then texting from the console. Includes making the opt-in check read tags in both saved forms | M, needs a Twilio account decision |
 | 4.2 | Connect Meta; post and schedule to Facebook and Instagram | M, needs Meta app keys |
 | 4.3 | Fix landing pages: safe hosting and a working form | M |
 | 4.4 | Decide which placeholder studios to build and which to remove | decision |
@@ -237,7 +237,8 @@ Eight phases, numbered 0 to 7, in order. Each ends with a stated proof. Size is 
 
 | # | Work | Size |
 |---|---|---|
-| 6.1 | Real availability entered and kept current | S, staff task |
+| 6.1 | Remove the sample dates and the "sample" label from the calendar's starting data, so staff entries are the only source | S |
+| 6.1a | Real availability entered and kept current | S, staff task |
 | 6.2 | Date requests checked against availability | S |
 | 6.3 | Decide the booking system now that Skedda is delayed | decision |
 
