@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { computeLeadScore } from "@/lib/lead-score";
 import { prisma } from "@/lib/prisma";
+import { parseName } from "@/lib/parse-name";
 
 // One lead's profile page: contact fields, enrichment extras carried in
 // customFields, plus a merged timeline of everything we did with them —
@@ -78,7 +79,7 @@ export async function GET(request: Request) {
   }
 }
 
-// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email? }
+// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email?, name? }
 // merges the given keys into lead.customFields (null deletes a key) so the
 // enrichment modules stay revisable by hand. `email` replaces the contact's
 // address; it must be a valid address that no other contact already uses.
@@ -112,10 +113,20 @@ export async function PATCH(request: Request) {
       email = next;
     }
 
+    // `name` replaces the display name and re-splits it into its parts.
+    let nameData: Record<string, string | null> = {};
+    if (body.name !== undefined) {
+      const next = typeof body.name === "string" ? body.name.replace(/\s+/g, " ").trim() : "";
+      if (!next || next.length > 200) return NextResponse.json({ error: "Enter a name." }, { status: 400 });
+      const parts = parseName(next);
+      nameData = { name: next, salutation: parts.salutation, firstName: parts.firstName, middleName: parts.middleName, lastName: parts.lastName };
+    }
+
     await prisma.leadProfile.update({
       where: { id },
       data: {
         ...(email ? { email } : {}),
+        ...nameData,
         customFields: base as Prisma.InputJsonValue,
         ...(typeof body.notes === "string" ? { notes: body.notes.slice(0, 5000) } : {}),
       },
