@@ -5,11 +5,13 @@
 import { CAMPAIGN_TEMPLATES, type CampaignTemplate } from "./campaign-templates";
 import { newId, type Block, type Brand, type Design } from "./studio";
 import type { BrandKit } from "./brand";
-import { VENUE } from "./site";
+import { SITE_URL, VENUE } from "./site";
 
 // Photos ship with the public site, so the email can reference them by absolute URL.
 export const PHOTO_BASE = "https://historic-broyhill.vercel.app/photos";
 export const BOOKING_URL = VENUE.booking; // the site's own request-a-date page
+// Office-suite campaigns go to the suites contact card, not the event request form.
+export const OFFICE_TOUR_URL = `${SITE_URL}/office-suites#tour`;
 
 const PHOTO_BY_CATEGORY: Record<string, { file: string; alt: string }> = {
   "Weddings": { file: "magnolia-ceremony.jpg", alt: "A wedding ceremony in the Magnolia Room" },
@@ -60,15 +62,16 @@ export function designFromTemplate(t: CampaignTemplate, brand: Brand, kit?: Bran
     .filter((p) => !/\{\{bookingLink\}\}/.test(p) || p.split(/\s+/).length > 12)
     .map((p) => p.replace(/\s*\{\{bookingLink\}\}\s*/g, " ").replace(/:\s*$/, ".").trim());
   const photo = PHOTO_BY_CATEGORY[t.category] ?? PHOTO_BY_CATEGORY.General;
+  const cta = t.category === "Office suites" ? OFFICE_TOUR_URL : BOOKING_URL;
   const blocks: Block[] = [
     ...(kit?.confirmedAt && kit.logoUrl ? [{ id: newId(), type: "image", url: kit.logoUrl, alt: `${kit.name || "Logo"}`, link: kit.website || BOOKING_URL } as Block] : []),
-    { id: newId(), type: "image", url: `${PHOTO_BASE}/${photo.file}`, alt: photo.alt, link: BOOKING_URL },
+    { id: newId(), type: "image", url: `${PHOTO_BASE}/${photo.file}`, alt: photo.alt, link: cta },
     { id: newId(), type: "heading", text: t.subject, align: "left" },
     ...paras.map((p): Block => ({ id: newId(), type: "text", text: p, align: "left" })),
   ];
   // Button goes before the sign-off so the ask sits with the message.
   const signOffAt = blocks.findIndex((b) => b.type === "text" && /^warm regards/i.test(b.text));
-  const button: Block = { id: newId(), type: "button", label: BUTTON_BY_KIND[t.kind] ?? "Book a visit", link: BOOKING_URL, align: "left" };
+  const button: Block = { id: newId(), type: "button", label: BUTTON_BY_KIND[t.kind] ?? "Book a visit", link: cta, align: "left" };
   const divider: Block = { id: newId(), type: "divider" };
   if (signOffAt > 0) blocks.splice(signOffAt, 0, button, divider);
   else blocks.push(button);
