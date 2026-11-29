@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import SiteHeader from "../components/SiteHeader";
-import InquiryForm from "../components/InquiryForm";
 import { VENUE } from "@/lib/site";
 
 /* Office Suites — facts from the issue #6 fact sheet and www.broyhill.net only.
@@ -146,7 +145,7 @@ export default function OfficeSuites() {
             <Eyebrow light>Request a tour</Eyebrow>
             <h2 className="hb-display mt-4 text-3xl leading-tight text-[#f4ecda] md:text-[2.6rem]">Come see the building.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#bcc6c9]">
-              Tell us about your business and we will set a time to walk the suites, in person or by video.
+              Tell us how many people and offices you need, and we will set a time to walk the suites.
             </p>
             <div className="mt-6 space-y-2 text-[15px] text-[#bcc6c9]">
               <p>
@@ -160,8 +159,20 @@ export default function OfficeSuites() {
               <p>{VENUE.street} · {VENUE.city}, {VENUE.state} {VENUE.zip}</p>
             </div>
           </div>
-          <div className="rounded-xl bg-[#f6f1e7] p-6 text-[#273440] sm:p-8">
-            <InquiryForm initialInterest="Executive office suite" initialEventType="Office suite or Virtual Office tour" ctaLabel="Request a tour" />
+          <div className="self-start rounded-xl bg-[#f6f1e7] p-6 text-[#273440] sm:p-8">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#7a5f24]">Event Director</p>
+            <p className="hb-display mt-2 text-2xl text-[#182c3e]">Sonja Kennedy</p>
+            <p className="mt-3 text-[16px] leading-relaxed text-[#5a6672]">
+              Call or email Sonja to arrange a tour or ask what is available.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href="tel:+13369088382" className="inline-flex min-h-[44px] items-center rounded-md bg-[#182c3e] px-6 text-sm font-semibold uppercase tracking-[0.1em] text-[#f4ecda] transition-colors duration-200 ease-out hover:bg-[#243b50]">
+                Call 336-908-8382
+              </a>
+              <a href={`mailto:${VENUE.suitesEmail}`} className="inline-flex min-h-[44px] items-center rounded-md border border-[#182c3e]/25 px-6 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition-colors duration-200 ease-out hover:border-[#182c3e]/50">
+                Send an email
+              </a>
+            </div>
           </div>
         </div>
       </section>

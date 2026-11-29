@@ -7,15 +7,13 @@ const INTERESTS = [
   "The Loft",
   "The Dock",
   "The Boardrooms",
-  "Executive office suite",
-  "Virtual Office Program",
   "The HB Podcast Studio",
   "Something else",
 ];
 
 /** Who we host. Grouped so the list reads quickly on a phone. */
 export const EVENT_TYPES: { group: string; items: string[] }[] = [
-  { group: "Business", items: ["Corporate meeting or retreat", "Conference or training", "Chamber of Commerce or civic group", "Office suite or Virtual Office tour", "Podcast or recording session"] },
+  { group: "Business", items: ["Corporate meeting or retreat", "Conference or training", "Chamber of Commerce or civic group", "Podcast or recording session"] },
   { group: "Community", items: ["Nonprofit fundraiser or gala", "Church or religious gathering", "Holiday party", "Community or cultural event"] },
   { group: "Celebrations", items: ["Wedding or reception", "Quinceañera", "Birthday or anniversary party", "Baby shower or baptism celebration", "Memorial or celebration of life"] },
   { group: "Other", items: ["Something else"] },

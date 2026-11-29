@@ -131,7 +131,7 @@ export default function Contact() {
             <Eyebrow light>Send a note</Eyebrow>
             <h2 className="hb-display mt-4 text-3xl leading-tight text-[#f4ecda] md:text-[2.6rem]">Tell us what you have in mind.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#bcc6c9]">
-              An event, an office, a recording session or a tour. We will reply by email or phone.
+              An event, a recording session or a visit. We will reply by email or phone.
             </p>
           </div>
           <div className="rounded-xl bg-[#f6f1e7] p-6 text-[#273440] sm:p-8">

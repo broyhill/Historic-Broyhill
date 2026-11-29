@@ -295,7 +295,7 @@ export default function Home() {
                 Premium, move-in-ready offices in a landmark setting — home to accountants, attorneys,
                 financial and insurance firms, and counseling practices. Sizes and availability on request.
               </p>
-              <a href="mailto:bledsoesonja1@gmail.com" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Ask about availability →</a>
+              <a href="/office-suites" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Ask about availability →</a>
             </div>
             <div className="rounded-xl border border-[#e2d8c3] bg-white/60 p-7">
               <h3 className="hb-display text-xl text-[#182c3e]">The Boardrooms</h3>
@@ -319,7 +319,7 @@ export default function Home() {
                 <li>· Two 6-seat breakout rooms (as available)</li>
                 <li>· One key fob (extra fobs $50)</li>
               </ul>
-              <a href="#visit" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Get started →</a>
+              <a href="/office-suites#tour" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Get started →</a>
             </div>
           </div>
         </div>
