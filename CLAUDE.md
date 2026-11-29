@@ -84,7 +84,7 @@ or claim a working loader, browser fetch, or data integration.
   offices and events around 2006; Info@Broyhill.net, 336-793-1191, 3540 Clemmons Road, Suite 111, Clemmons, NC
   27012; Instagram https://www.instagram.com/historicbroyhill/.
 - Owner updates (Ed, 2026-11-29): suite inquiries go to Sonja Kennedy, Event
-  Director (336-908-8382, bledsoesonja1@gmail.com). Skedda is delayed and removed from the site: do not
+  Director (336-908-8382, Sonja@Broyhill.net). Skedda is delayed and removed from the site: do not
   link to it or mention it; booking requests use the site's own `/book` page.
 - On-site lodging (Ed, 2026-10-14): the Historic Broyhill has its own hotel
   suite. Guests can stay on site; partner hotels are for overflow. Suite name,
