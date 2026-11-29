@@ -120,7 +120,7 @@ How the states were determined: three read-only code audits plus read-only check
 | Function | Where | State | Note |
 |---|---|---|---|
 | Draft writing, scoring, enrichment | `lib/ai.ts` | LIVE | Tries Claude, then Groq, then Gemini; OpenAI only if none is set |
-| "Ask" assistant in the console | `AskPanel`, `lib/assistant.ts` | OFF | Needs an AI key; changes need a Confirm click |
+| "Ask" assistant in the console | `AskPanel`, `lib/assistant.ts` | OFF | Needs an AI key. Can already read metrics, search contacts and list the review queue; changes need a Confirm click |
 | Email-campaign AI | `api/admin/email-campaigns/[id]/ai` | BROKEN | Works only with a Cursor key, even when Claude is set |
 | Marketing Library (what the AI is allowed to say) | `LibraryPanel` | LIVE | 8 entries, all empty watch sources and logs |
 | Brand kit | `BrandPanel` | LIVE | Empty |
@@ -153,23 +153,24 @@ How the states were determined: three read-only code audits plus read-only check
 
 ## Part 2. Completion plan
 
-Seven phases, in order. Each ends with a stated proof. Size is relative: S is a day or two of focused work, M is several days, L is more than a week.
+Eight phases, numbered 0 to 7, in order. Each ends with a stated proof. Size is relative: S is a day or two of focused work, M is several days, L is more than a week.
 
 ### Phase 0. Make sending safe (do first; nothing else should send before this)
 
 | # | Work | Size |
 |---|---|---|
-| 0.1 | Suppression list: unsubscribed, bounced and complained addresses are never sent to | M |
+| 0.1 | Suppression list: unsubscribed, bounced and complained addresses are never sent to. Includes the minimum signed feed from the email provider that reports bounces and complaints, so the list can learn about them | M |
 | 0.2 | Unsubscribe link and mailing address on every outgoing email | S |
 | 0.3 | Fix Approve: one clear step that says exactly what will be sent and to whom, and never marks "sent" when nothing went | S |
-| 0.4 | Fix text-sent-as-email in review mode | S |
+| 0.4 | Fix text-sent-as-email in review mode, and keep all texting switched off (review and automatic) until 4.1 is done. All three starter journeys contain a text step | S |
 | 0.5 | Fix the duplicate-draft and double-send loop on failed automatic sends | S |
 | 0.6 | Fix tracked links so they carry the site address | S |
 | 0.7 | Lowercase emails on edit; stop the public form overwriting an existing contact | S |
 | 0.8 | Rate limit and bot check on the public forms; stop the open redirect and the lookup that reveals who is a contact | M |
+| 0.10 | Launch tool: refuse to follow a website redirect to a private or internal address (`app/api/launch/route.ts` checks only the first address today) | S |
 | 0.9 | Email staff when an inquiry or date request arrives | S |
 
-**Proof:** a test contact who unsubscribes receives nothing afterwards; a failed send leaves one draft, not several; a new inquiry reaches a staff inbox.
+**Proof:** a test contact who unsubscribes receives nothing afterwards; a test bounce reported by the provider lands on the suppression list; a failed send leaves one draft, not several; no text can be sent by any path; a new inquiry reaches a staff inbox.
 
 ### Phase 1. CRM core
 
@@ -191,7 +192,7 @@ Seven phases, in order. Each ends with a stated proof. Size is relative: S is a 
 |---|---|---|
 | 2.1 | Send a campaign to a segment, with a preview, a count and a confirmation | M |
 | 2.2 | Scheduling and send-rate limits | S |
-| 2.3 | Delivery, bounce and complaint feedback from the email provider | M |
+| 2.3 | Delivery reporting per campaign (the bounce and complaint feed itself is in 0.1) | M |
 | 2.4 | Sender authentication for broyhill.net (SPF, DKIM, DMARC) | S, needs DNS access |
 | 2.5 | Auto-reply to the visitor on inquiry | S |
 | 2.6 | One AI path for email writing (remove the Cursor-only dependency) | S |
@@ -202,12 +203,13 @@ Seven phases, in order. Each ends with a stated proof. Size is relative: S is a 
 
 | # | Work | Size |
 |---|---|---|
-| 3.1 | Turn on the three journeys in review mode | S |
+| 3.1 | Turn on the three journeys in review mode, email steps only | S |
+| 3.1a | Connect the Tour booked and After an event triggers to what staff do in the console. Today only an inquiry enrols a contact automatically; marking an event complete does not | M |
 | 3.2 | More triggers: date requested, proposal sent, event anniversary, lease renewal for tenants | M |
 | 3.3 | Run the journey job more often than once a day | S |
 | 3.4 | Move a journey from review to automatic only after a set number of clean approved sends | S |
 
-**Proof:** a test inquiry receives the right follow-ups on schedule, each approved by staff.
+**Proof:** a test inquiry, a test tour booking and a test completed event each start the right journey and receive the right follow-ups on schedule, each approved by staff.
 
 ### Phase 4. Texting and social
 
@@ -227,7 +229,7 @@ Seven phases, in order. Each ends with a stated proof. Size is relative: S is a 
 | 5.1 | Fill the brand kit and Marketing Library with confirmed venue facts | S, needs Ed's facts |
 | 5.2 | Every AI draft grounded in the library, with unknowns flagged | M |
 | 5.3 | Finish the review and competitor watchers | S, needs Google and Meta keys |
-| 5.4 | The Ask assistant able to answer from CRM data | M |
+| 5.4 | Ask assistant: it already has tools to read metrics, search contacts and list the review queue (`lib/assistant.ts`). Confirm it is configured and correct in production, then add what is missing: events, date requests and segments | S to M |
 
 **Proof:** drafts contain no invented venue facts in a sample of 20.
 
@@ -239,6 +241,8 @@ Seven phases, in order. Each ends with a stated proof. Size is relative: S is a 
 | 6.2 | Date requests checked against availability | S |
 | 6.3 | Decide the booking system now that Skedda is delayed | decision |
 
+**Proof:** a date request for a room that staff have marked booked is refused or flagged; the public calendar matches what staff entered.
+
 ### Phase 7. Clean-up and operations
 
 | # | Work | Size |
@@ -248,6 +252,8 @@ Seven phases, in order. Each ends with a stated proof. Size is relative: S is a 
 | 7.3 | Correct the setup documents and environment list | S |
 | 7.4 | Tests and automatic checks for the main app | M |
 | 7.5 | Custom domain, error alerts, database backups | S |
+
+**Proof:** the setup documents let a new agent build and run the app without correction; automatic checks run on every change and fail on a broken build; a test error produces an alert; a database backup has been restored once.
 
 ---
 
