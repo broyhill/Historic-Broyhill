@@ -72,10 +72,10 @@ export default function Contact() {
           <div className="rounded-xl border border-[#e2d8c3] bg-white/60 p-7">
             <Eyebrow>Book a room</Eyebrow>
             <p className="mt-4 text-[15px] leading-relaxed text-[#5a6672]">
-              Reserve a room through our booking portal, or check open dates first.
+              Ask for a room on a date, or check open dates first.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href={VENUE.booking} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-md bg-[#c2a15a] px-5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition-colors duration-200 ease-out hover:bg-[#d2b268]">
+              <a href="/book" className="inline-flex min-h-[44px] items-center rounded-md bg-[#c2a15a] px-5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition-colors duration-200 ease-out hover:bg-[#d2b268]">
                 Book now
               </a>
               <a href="/availability" className="inline-flex min-h-[44px] items-center rounded-md border border-[#182c3e]/25 px-5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition-colors duration-200 ease-out hover:border-[#182c3e]/50">

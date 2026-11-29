@@ -372,7 +372,7 @@ export default function Home() {
             </div>
 
             <div className="mt-6 space-y-2 text-[15px] text-[#bcc6c9]">
-              <p><a href="https://broyhill.skedda.com/booking" className="inline-block rounded-md bg-[#c2a15a] px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:bg-[#d2b268]">Book now →</a></p>
+              <p><a href="/book" className="inline-block rounded-md bg-[#c2a15a] px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:bg-[#d2b268]">Book now →</a></p>
               <p className="pt-2">3540 Clemmons Road, Suite 111 · Clemmons, NC 27012</p>
               <p>General: <a href="tel:+13367931191" className="hover:text-white">336-793-1191</a> · <a href="mailto:Info@Broyhill.net" className="hover:text-white">Info@Broyhill.net</a></p>
               <p>Office suites: <a href="mailto:Kristin@Broyhill.net" className="hover:text-white">Kristin@Broyhill.net</a></p>
