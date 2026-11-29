@@ -78,9 +78,10 @@ export async function GET(request: Request) {
   }
 }
 
-// Inline edits from the profile modules. PATCH { id, customFields?, notes? }
+// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email? }
 // merges the given keys into lead.customFields (null deletes a key) so the
-// enrichment modules stay revisable by hand.
+// enrichment modules stay revisable by hand. `email` replaces the contact's
+// address; it must be a valid address that no other contact already uses.
 export async function PATCH(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
@@ -97,9 +98,24 @@ export async function PATCH(request: Request) {
         if (v === null) delete base[k]; else base[k] = v;
       }
     }
+    let email: string | undefined;
+    if (body.email !== undefined) {
+      const next = typeof body.email === "string" ? body.email.trim() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next) || next.length > 254) {
+        return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+      }
+      const taken = await prisma.leadProfile.findFirst({
+        where: { email: { equals: next, mode: "insensitive" }, NOT: { id } },
+        select: { id: true },
+      });
+      if (taken) return NextResponse.json({ error: "Another contact already uses that email." }, { status: 409 });
+      email = next;
+    }
+
     await prisma.leadProfile.update({
       where: { id },
       data: {
+        ...(email ? { email } : {}),
         customFields: base as Prisma.InputJsonValue,
         ...(typeof body.notes === "string" ? { notes: body.notes.slice(0, 5000) } : {}),
       },
