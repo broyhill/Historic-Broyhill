@@ -39,8 +39,8 @@ export default function SiteHeader() {
       {/* Main navigation */}
       <div className="bg-[#182c3e] border-b border-white/10">
         <div className="mx-auto max-w-6xl px-5">
-          <nav aria-label="Main" className="flex items-center justify-between overflow-x-auto">
-            <div className="flex items-center gap-6 whitespace-nowrap md:gap-8">
+          <nav aria-label="Main" className="flex items-center justify-between overflow-x-auto lg:justify-center">
+            <div className="flex items-center gap-6 whitespace-nowrap lg:flex-wrap lg:justify-center lg:gap-x-8 lg:gap-y-0">
               <a href="/#venues" className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#cdd5d9] hover:text-white">
                 MEETINGS &amp; CORPORATE EVENTS
               </a>
@@ -64,6 +64,15 @@ export default function SiteHeader() {
               </a>
               <a href="/gallery" className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#cdd5d9] hover:text-white">
                 GALLERY
+              </a>
+              <a href="/heritage" className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#cdd5d9] hover:text-white">
+                HERITAGE
+              </a>
+              <a href="/office-suites" className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#cdd5d9] hover:text-white">
+                OFFICE SUITES
+              </a>
+              <a href="/contact" className="inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#cdd5d9] hover:text-white">
+                CONTACT
               </a>
             </div>
           </nav>

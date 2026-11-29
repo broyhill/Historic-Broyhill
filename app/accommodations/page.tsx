@@ -21,7 +21,7 @@ export default function Accommodations() {
             We Arrange Everything
           </h1>
           <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-[#bcc6c9]">
-            Make your conference or event a complete experience. Sonja Bledsoe at Historic Broyhill coordinates lodging, golf, tennis, swimming, and activities for your guests—one point of contact for everything.
+            Make your conference or event a complete experience. Sonja Kennedy at Historic Broyhill coordinates lodging, golf, tennis, swimming, and activities for your guests—one point of contact for everything.
           </p>
         </div>
       </section>
@@ -32,7 +32,7 @@ export default function Accommodations() {
           <Eyebrow>Lodging</Eyebrow>
           <h2 className="hb-display mt-4 text-3xl text-[#182c3e] md:text-[2.6rem]">Accommodations for Your Guests</h2>
           <p className="mt-4 text-[17px] leading-relaxed text-[#5a6672]">
-            Sonja Bledsoe arranges charming accommodations just minutes from Historic Broyhill. Experience the historic Manor House with access to gardens, trails, and recreation—everything coordinated for your conference guests.
+            Sonja Kennedy arranges charming accommodations just minutes from Historic Broyhill. Experience the historic Manor House with access to gardens, trails, and recreation—everything coordinated for your conference guests.
           </p>
         </div>
 
@@ -51,7 +51,7 @@ export default function Accommodations() {
             <div className="mt-4 flex flex-wrap gap-3">
               <a href="https://excelsioratmanor.com" target="_blank" rel="noopener noreferrer" className="rounded-md border border-[#a8853f] px-4 py-2 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:border-[#c2a15a]">View Website</a>
             </div>
-            <p className="mt-4 text-xs text-[#8c7d5f]">Sonja Bledsoe coordinates all lodging arrangements for Historic Broyhill events.</p>
+            <p className="mt-4 text-xs text-[#8c7d5f]">Sonja Kennedy coordinates all lodging arrangements for Historic Broyhill events.</p>
           </div>
         </div>
       </section>
@@ -63,7 +63,7 @@ export default function Accommodations() {
             <Eyebrow light={true}>Recreation</Eyebrow>
             <h2 className="hb-display mt-4 text-3xl text-[#f4ecda] md:text-[2.6rem]">Golf Outings</h2>
             <p className="mt-4 text-[17px] leading-relaxed text-[#bcc6c9]">
-              Sonja Bledsoe arranges golf outings at two championship courses designed by Robert Trent Jones, Sr. Located along the Yadkin River just minutes from Historic Broyhill. Tee times and tournaments coordinated for your event.
+              Sonja Kennedy arranges golf outings at two championship courses designed by Robert Trent Jones, Sr. Located along the Yadkin River just minutes from Historic Broyhill. Tee times and tournaments coordinated for your event.
             </p>
           </div>
 
@@ -122,7 +122,7 @@ export default function Accommodations() {
           <Eyebrow>Recreation</Eyebrow>
           <h2 className="hb-display mt-4 text-3xl text-[#182c3e] md:text-[2.6rem]">Swimming & Water Activities</h2>
           <p className="mt-4 text-[17px] leading-relaxed text-[#5a6672]">
-            Sonja Bledsoe arranges swimming and water activities at a premier aquatic facility with four sections for all members of the family to enjoy. Group reservations coordinated for your event.
+            Sonja Kennedy arranges swimming and water activities at a premier aquatic facility with four sections for all members of the family to enjoy. Group reservations coordinated for your event.
           </p>
         </div>
 
@@ -172,7 +172,7 @@ export default function Accommodations() {
             <Eyebrow light={true}>Recreation</Eyebrow>
             <h2 className="hb-display mt-4 text-3xl text-[#f4ecda] md:text-[2.6rem]">Tennis</h2>
             <p className="mt-4 text-[17px] leading-relaxed text-[#bcc6c9]">
-              Sonja Bledsoe arranges tennis facilities for your guests. Dedicated tennis packages also available through the lodging venue. Tennis arrangements coordinated for your event.
+              Sonja Kennedy arranges tennis facilities for your guests. Dedicated tennis packages also available through the lodging venue. Tennis arrangements coordinated for your event.
             </p>
           </div>
 
@@ -188,7 +188,7 @@ export default function Accommodations() {
           <Eyebrow>Entertainment & Activities</Eyebrow>
           <h2 className="hb-display mt-4 text-3xl text-[#182c3e] md:text-[2.6rem]">Activities We Arrange</h2>
           <p className="mt-4 text-[17px] leading-relaxed text-[#5a6672]">
-            Sonja Bledsoe arranges endless activities for conference attendees and their families—from arboretum tours to horseback riding. Everything coordinated through Historic Broyhill.
+            Sonja Kennedy arranges endless activities for conference attendees and their families—from arboretum tours to horseback riding. Everything coordinated through Historic Broyhill.
           </p>
         </div>
 
@@ -208,7 +208,7 @@ export default function Accommodations() {
               <li>· Private and group riding lessons</li>
             </ul>
             <a href="https://tanglewoodstables.com/hay-rides" target="_blank" rel="noopener noreferrer" className="mt-3 text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">View Hay Rides →</a>
-            <p className="mt-2 text-xs text-[#8c7d5f]">Arranged by Sonja Bledsoe</p>
+            <p className="mt-2 text-xs text-[#8c7d5f]">Arranged by Sonja Kennedy</p>
           </div>
           <div className="rounded-xl border border-[#e4dac6] bg-white/60 p-6">
             <h3 className="hb-display text-xl text-[#182c3e]">Fishing & Pedal Boats</h3>
@@ -234,7 +234,7 @@ export default function Accommodations() {
         <div className="rounded-xl border border-[#e4dac6] bg-[#efe7d6] p-8 text-center">
           <h2 className="hb-display text-2xl text-[#182c3e]">Plan Your Conference Stay</h2>
           <p className="mt-3 text-[16px] text-[#5a6672]">
-            Sonja Bledsoe coordinates all lodging, recreation, and activities for your out-of-town conference attendees. She works directly with Tanglewood Park to arrange everything for your event.
+            Sonja Kennedy coordinates all lodging, recreation, and activities for your out-of-town conference attendees. She works directly with Tanglewood Park to arrange everything for your event.
           </p>
           <div className="mt-4 flex flex-col items-center gap-2">
             <p className="text-[15px] font-semibold text-[#182c3e]">Sonja Kennedy · Event Director</p>

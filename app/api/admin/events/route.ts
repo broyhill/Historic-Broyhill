@@ -12,7 +12,7 @@ import { SPACES } from "@/lib/spaces";
 const FACTS = `Venue facts (use ONLY these; they are the only verified details):
 - Historic Broyhill is a 1920s school building in Clemmons, NC (3540 Clemmons Road), converted to offices and event space around 2006.
 - Event spaces: Magnolia Room (20–120 seated, up to 140 reception), The Boardrooms (day or half-day), The Dock (outdoor covered stage), The Loft (up to 20).
-- Bookings are confirmed by the venue team; some rooms can also be held through broyhill.skedda.com.
+- Bookings are confirmed by the venue team; guests ask for a date on the website's /book page.
 - Contact: Sonja Kennedy, events — 336-908-8382; office 336-793-1191; Info@Broyhill.net.
 Never state or imply prices, capacities, dimensions, amenities or dates not given here or in the event details.`;
 

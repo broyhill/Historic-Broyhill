@@ -295,7 +295,7 @@ export default function Home() {
                 Premium, move-in-ready offices in a landmark setting — home to accountants, attorneys,
                 financial and insurance firms, and counseling practices. Sizes and availability on request.
               </p>
-              <a href="mailto:Kristin@Broyhill.net" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Ask about availability →</a>
+              <a href="/office-suites" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Ask about availability →</a>
             </div>
             <div className="rounded-xl border border-[#e2d8c3] bg-white/60 p-7">
               <h3 className="hb-display text-xl text-[#182c3e]">The Boardrooms</h3>
@@ -319,7 +319,7 @@ export default function Home() {
                 <li>· Two 6-seat breakout rooms (as available)</li>
                 <li>· One key fob (extra fobs $50)</li>
               </ul>
-              <a href="#visit" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Get started →</a>
+              <a href="/office-suites#tour" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Get started →</a>
             </div>
           </div>
         </div>
@@ -348,8 +348,8 @@ export default function Home() {
             <Eyebrow light>Let's plan your event</Eyebrow>
             <h2 className="hb-display mt-4 text-3xl leading-tight text-[#f4ecda] md:text-[2.6rem]">Start with a tour.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#bcc6c9]">
-              See the spaces, share your vision, and explore the options for your gathering. Prefer to book
-              directly? Use our booking portal.
+              See the spaces, share your vision, and explore the options for your gathering. Already know
+              your date? Ask for it directly.
             </p>
 
             <div className="mt-7 flex items-center gap-5 border-t border-white/12 pt-6">
@@ -372,10 +372,10 @@ export default function Home() {
             </div>
 
             <div className="mt-6 space-y-2 text-[15px] text-[#bcc6c9]">
-              <p><a href="https://broyhill.skedda.com/booking" className="inline-block rounded-md bg-[#c2a15a] px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:bg-[#d2b268]">Book now →</a></p>
+              <p><a href="/book" className="inline-block rounded-md bg-[#c2a15a] px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:bg-[#d2b268]">Book now →</a></p>
               <p className="pt-2">3540 Clemmons Road, Suite 111 · Clemmons, NC 27012</p>
               <p>General: <a href="tel:+13367931191" className="hover:text-white">336-793-1191</a> · <a href="mailto:Info@Broyhill.net" className="hover:text-white">Info@Broyhill.net</a></p>
-              <p>Office suites: <a href="mailto:Kristin@Broyhill.net" className="hover:text-white">Kristin@Broyhill.net</a></p>
+              <p>Office suites: <a href="mailto:bledsoesonja1@gmail.com" className="hover:text-white">bledsoesonja1@gmail.com</a></p>
               <p>
                 <a href="https://www.instagram.com/historicbroyhill/" className="text-[#d6b574] hover:text-white">Instagram</a>
                 {" · "}

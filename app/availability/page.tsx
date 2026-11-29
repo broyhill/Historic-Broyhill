@@ -30,11 +30,10 @@ export default async function AvailabilityPage() {
       </section>
       <section className="mx-auto max-w-6xl px-5 pb-16">
         <div className="rounded-xl border border-[#e4dac6] bg-[#efe7d6] p-8 text-center">
-          <h2 className="hb-display text-2xl text-[#182c3e]">Prefer to book a room directly?</h2>
-          <p className="mt-3 text-[16px] text-[#5a6672]">Our booking portal handles day and half-day room reservations.</p>
+          <h2 className="hb-display text-2xl text-[#182c3e]">Know the room and the day?</h2>
+          <p className="mt-3 text-[16px] text-[#5a6672]">Ask for it and the venue team will confirm, usually the same day.</p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
             <a href="/book" className="inline-flex min-h-[44px] items-center rounded-md bg-[#c2a15a] px-6 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:bg-[#d2b268]">Request a date →</a>
-            <a href="https://broyhill.skedda.com/booking" className="inline-flex min-h-[44px] items-center rounded-md border border-[#b3a27e] px-6 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:bg-[#e6dcc4]">Book on Skedda ↗</a>
           </div>
         </div>
       </section>

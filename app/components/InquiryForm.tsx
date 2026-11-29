@@ -7,15 +7,13 @@ const INTERESTS = [
   "The Loft",
   "The Dock",
   "The Boardrooms",
-  "Executive office suite",
-  "Virtual Office Program",
   "The HB Podcast Studio",
   "Something else",
 ];
 
 /** Who we host. Grouped so the list reads quickly on a phone. */
 export const EVENT_TYPES: { group: string; items: string[] }[] = [
-  { group: "Business", items: ["Corporate meeting or retreat", "Conference or training", "Chamber of Commerce or civic group", "Office suite or Virtual Office tour", "Podcast or recording session"] },
+  { group: "Business", items: ["Corporate meeting or retreat", "Conference or training", "Chamber of Commerce or civic group", "Podcast or recording session"] },
   { group: "Community", items: ["Nonprofit fundraiser or gala", "Church or religious gathering", "Holiday party", "Community or cultural event"] },
   { group: "Celebrations", items: ["Wedding or reception", "Quinceañera", "Birthday or anniversary party", "Baby shower or baptism celebration", "Memorial or celebration of life"] },
   { group: "Other", items: ["Something else"] },
@@ -36,15 +34,17 @@ type Props = {
   initialEventType?: string;
   /** Submit-button text. */
   ctaLabel?: string;
+  /** Pre-selects "Space I'm most interested in" without adding a picked-space chip. */
+  initialInterest?: string;
 };
 
-export default function InquiryForm({ initialSpaces = [], initialDate = "", initialEventType, ctaLabel = "Request a proposal" }: Props) {
+export default function InquiryForm({ initialSpaces = [], initialDate = "", initialEventType, ctaLabel = "Request a proposal", initialInterest }: Props) {
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
     company: "",
-    interest: INTERESTS.find((i) => initialSpaces.includes(i)) ?? INTERESTS[0],
+    interest: INTERESTS.find((i) => i === initialInterest) ?? INTERESTS.find((i) => initialSpaces.includes(i)) ?? INTERESTS[0],
     eventType: ALL_EVENT_TYPES.includes(initialEventType ?? "") ? (initialEventType as string) : "",
     groupSize: "",
     eventDate: initialDate,
