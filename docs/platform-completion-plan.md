@@ -4,6 +4,38 @@
 
 **Goal:** turn the app into one integrated CRM, marketing-automation and AI platform for the venue.
 
+## Direction change: one umbrella (Ed, 2026-11-29)
+
+After this plan was written, Ed decided that his companies should be managed under one umbrella: XSELLNET, with each company as a tenant and Historic Broyhill as the first. His words: "I'm one person with many little companies. Better to manage under one umbrella."
+
+This changes where the work in Part 2 is done. The inventory in Part 1 is unaffected.
+
+| Phase | Where the work is done now |
+|---|---|
+| 0. Make sending safe | **Here, and first.** The site is live, so the staff alert on new inquiries and the fixes that keep sending safe are needed whichever platform does the marketing later |
+| 1. CRM core | **Hold.** The contact list moves to XSELLNET; build here only what staff need in the meantime (seeing all contacts, 1.1) |
+| 2. Email marketing | **XSELLNET**, not here |
+| 3. Automation | **XSELLNET**, not here |
+| 4. Texting and social | **XSELLNET**, not here. The landing-page fix (4.3) stays here while pages are served from this app |
+| 5. AI layer | **XSELLNET** for drafting and watchers. Filling in confirmed venue facts (5.1) is still needed and carries over |
+| 6. Booking | **Here.** Rooms, availability, date requests and proposals are venue functions XSELLNET does not have |
+| 7. Clean-up and operations | **Here**, with one decision made: the Wizard copy in this app is not wired in. XSELLNET holds the original |
+
+What stays in this app for good: the public website, rooms and availability, date requests, events and proposals. This app hands each new inquiry to XSELLNET, and XSELLNET does the marketing.
+
+What has to happen in XSELLNET before Historic Broyhill can move in, from the read-only audit of XSELLNET on 2026-11-29:
+
+1. Host the engine. It runs nowhere today.
+2. Join its three parts (engine, operator console, governance spine), which share no code or database.
+3. Connect the three send gates that are placeholders today, so that a real send is possible at all.
+4. Accept an event venue as a business type. The engine accepts only four types today and would reject one.
+5. Give the console a place to manage a contact list.
+6. Add an owner's view across all of Ed's companies. The console works one tenant at a time.
+
+Not yet decided: the list of companies going under the umbrella and their order, and whether a person who appears in more than one company is one shared record or separate records per company. XSELLNET seals each tenant off, so today they would be separate.
+
+Until XSELLNET can take a tenant, nothing here is switched off or removed.
+
 This document lists every function in the app with its real state today, then gives the order of work to finish it. It is a plan, not an approval: each phase starts only on Ed's word.
 
 How the states were determined: three read-only code audits plus read-only checks of the live site and staff console on 2026-11-29. Nothing was run against production except page loads and console reads. Which API keys are set in production could not be read (Vercel refused), so "needs a key" means the code needs it, not that it is known to be missing.
