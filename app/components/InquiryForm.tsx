@@ -36,15 +36,17 @@ type Props = {
   initialEventType?: string;
   /** Submit-button text. */
   ctaLabel?: string;
+  /** Pre-selects "Space I'm most interested in" without adding a picked-space chip. */
+  initialInterest?: string;
 };
 
-export default function InquiryForm({ initialSpaces = [], initialDate = "", initialEventType, ctaLabel = "Request a proposal" }: Props) {
+export default function InquiryForm({ initialSpaces = [], initialDate = "", initialEventType, ctaLabel = "Request a proposal", initialInterest }: Props) {
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
     company: "",
-    interest: INTERESTS.find((i) => initialSpaces.includes(i)) ?? INTERESTS[0],
+    interest: INTERESTS.find((i) => i === initialInterest) ?? INTERESTS.find((i) => initialSpaces.includes(i)) ?? INTERESTS[0],
     eventType: ALL_EVENT_TYPES.includes(initialEventType ?? "") ? (initialEventType as string) : "",
     groupSize: "",
     eventDate: initialDate,

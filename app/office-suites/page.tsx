@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${light ? "text-[#d6b574]" : "text-[#a8853f]"}`}>
+    <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${light ? "text-[#d6b574]" : "text-[#7a5f24]"}`}>
       {children}
     </p>
   );
@@ -87,7 +87,7 @@ export default function OfficeSuites() {
               Suites open up from time to time. Tell us how many people and offices you need and when you
               would like to move in, and Sonja will tell you what is available.
             </p>
-            <a href={`mailto:${VENUE.suitesEmail}`} className="mt-6 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#182c3e] underline decoration-[#c2a15a] underline-offset-4 transition-colors duration-200 ease-out hover:text-[#a8853f]">
+            <a href={`mailto:${VENUE.suitesEmail}`} className="mt-6 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#182c3e] underline decoration-[#c2a15a] underline-offset-4 transition-colors duration-200 ease-out hover:text-[#7a5f24]">
               Ask about availability →
             </a>
           </div>
@@ -123,7 +123,7 @@ export default function OfficeSuites() {
               Meeting rooms by the day or half day, with boardroom tables, upholstered chairs, whiteboards and
               Wi-Fi. Open to tenants and to the public.
             </p>
-            <a href="/event-spaces/the-boardrooms" className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#182c3e] transition-colors duration-200 ease-out hover:text-[#a8853f]">
+            <a href="/event-spaces/the-boardrooms" className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#182c3e] transition-colors duration-200 ease-out hover:text-[#7a5f24]">
               See The Boardrooms →
             </a>
           </div>
@@ -133,7 +133,7 @@ export default function OfficeSuites() {
               Top-quality equipment that is user-friendly and turnkey, with an engineer on hand. Record a
               podcast, an interview or a promotion without the setup.
             </p>
-            <a href="#tour" className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#182c3e] transition-colors duration-200 ease-out hover:text-[#a8853f]">
+            <a href="/contact#write" className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#182c3e] transition-colors duration-200 ease-out hover:text-[#7a5f24]">
               Ask about studio time →
             </a>
           </div>
@@ -161,7 +161,7 @@ export default function OfficeSuites() {
             </div>
           </div>
           <div className="rounded-xl bg-[#f6f1e7] p-6 text-[#273440] sm:p-8">
-            <InquiryForm initialSpaces={["Executive office suite"]} initialEventType="Office suite or Virtual Office tour" ctaLabel="Request a tour" />
+            <InquiryForm initialInterest="Executive office suite" initialEventType="Office suite or Virtual Office tour" ctaLabel="Request a tour" />
           </div>
         </div>
       </section>

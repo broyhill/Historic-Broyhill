@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${light ? "text-[#d6b574]" : "text-[#a8853f]"}`}>
+    <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${light ? "text-[#d6b574]" : "text-[#7a5f24]"}`}>
       {children}
     </p>
   );
@@ -24,7 +24,7 @@ const ADDRESS_LINE = `${VENUE.street}, ${VENUE.city}, ${VENUE.state} ${VENUE.zip
 const MAPS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ADDRESS_LINE)}`;
 
 const linkOnLight =
-  "inline-flex min-h-[44px] items-center break-all font-semibold text-[#182c3e] underline decoration-[#c2a15a] underline-offset-4 transition-colors duration-200 ease-out hover:text-[#a8853f]";
+  "inline-flex min-h-[44px] items-center break-all font-semibold text-[#182c3e] underline decoration-[#c2a15a] underline-offset-4 transition-colors duration-200 ease-out hover:text-[#7a5f24]";
 
 export default function Contact() {
   return (
@@ -135,7 +135,7 @@ export default function Contact() {
             </p>
           </div>
           <div className="rounded-xl bg-[#f6f1e7] p-6 text-[#273440] sm:p-8">
-            <InquiryForm ctaLabel="Send" />
+            <InquiryForm initialInterest="Something else" ctaLabel="Send" />
           </div>
         </div>
       </section>

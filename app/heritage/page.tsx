@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
-    <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${light ? "text-[#d6b574]" : "text-[#a8853f]"}`}>
+    <p className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${light ? "text-[#d6b574]" : "text-[#7a5f24]"}`}>
       {children}
     </p>
   );
@@ -102,7 +102,7 @@ export default function Heritage() {
                   <p className="hb-display text-3xl text-[#a8853f]">{m.year}</p>
                   <h3 className="hb-display mt-1 text-2xl text-[#182c3e]">{m.title}</h3>
                   <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-[#5a6672]">{m.body}</p>
-                  {m.credit ? <p className="mt-2 text-xs text-[#8c7d5f]">{m.credit}</p> : null}
+                  {m.credit ? <p className="mt-2 text-xs text-[#6f6247]">{m.credit}</p> : null}
                 </div>
                 {m.src ? (
                   <figure className="overflow-hidden rounded-lg border border-[#e2d8c3] bg-white">
