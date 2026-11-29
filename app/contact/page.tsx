@@ -59,7 +59,10 @@ export default function Contact() {
           <div className="rounded-xl border border-[#e2d8c3] bg-white/60 p-7">
             <Eyebrow>Office suites</Eyebrow>
             <p className="mt-4 text-[15px] leading-relaxed text-[#5a6672]">
-              Suite inquiries and the Virtual Office Program.
+              Sonja Kennedy, Event Director, handles suite inquiries and the Virtual Office Program.
+            </p>
+            <p>
+              <a href="tel:+13369088382" className={`text-[16px] ${linkOnLight}`}>336-908-8382</a>
             </p>
             <p>
               <a href={`mailto:${VENUE.suitesEmail}`} className={`text-[16px] ${linkOnLight}`}>{VENUE.suitesEmail}</a>

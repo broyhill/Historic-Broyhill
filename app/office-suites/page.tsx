@@ -148,14 +148,6 @@ export default function OfficeSuites() {
               Tell us how many people and offices you need, and we will set a time to walk the suites.
             </p>
             <div className="mt-6 space-y-2 text-[15px] text-[#bcc6c9]">
-              <p>
-                Office suites:{" "}
-                <a href={`mailto:${VENUE.suitesEmail}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-white">{VENUE.suitesEmail}</a>
-              </p>
-              <p>
-                General:{" "}
-                <a href={VENUE.phoneHref} className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-white">{VENUE.phone}</a>
-              </p>
               <p>{VENUE.street} · {VENUE.city}, {VENUE.state} {VENUE.zip}</p>
             </div>
           </div>
@@ -173,6 +165,20 @@ export default function OfficeSuites() {
                 Send an email
               </a>
             </div>
+            <dl className="mt-6 space-y-1 border-t border-[#e2d8c3] pt-5 text-[15px] text-[#5a6672]">
+              <div className="flex flex-wrap items-center gap-x-2">
+                <dt className="font-semibold text-[#182c3e]">Direct</dt>
+                <dd><a href="tel:+13369088382" className="inline-flex min-h-[44px] items-center underline decoration-[#c2a15a] underline-offset-4 hover:text-[#182c3e]">336-908-8382</a></dd>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2">
+                <dt className="font-semibold text-[#182c3e]">Office</dt>
+                <dd><a href={VENUE.phoneHref} className="inline-flex min-h-[44px] items-center underline decoration-[#c2a15a] underline-offset-4 hover:text-[#182c3e]">{VENUE.phone}</a></dd>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2">
+                <dt className="font-semibold text-[#182c3e]">Email</dt>
+                <dd><a href={`mailto:${VENUE.suitesEmail}`} className="inline-flex min-h-[44px] items-center break-all underline decoration-[#c2a15a] underline-offset-4 hover:text-[#182c3e]">{VENUE.suitesEmail}</a></dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
