@@ -295,7 +295,7 @@ export default function Home() {
                 Premium, move-in-ready offices in a landmark setting — home to accountants, attorneys,
                 financial and insurance firms, and counseling practices. Sizes and availability on request.
               </p>
-              <a href="mailto:Kristin@Broyhill.net" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Ask about availability →</a>
+              <a href="mailto:bledsoesonja1@gmail.com" className="mt-4 inline-block text-sm font-semibold text-[#182c3e] hover:text-[#a8853f]">Ask about availability →</a>
             </div>
             <div className="rounded-xl border border-[#e2d8c3] bg-white/60 p-7">
               <h3 className="hb-display text-xl text-[#182c3e]">The Boardrooms</h3>
@@ -375,7 +375,7 @@ export default function Home() {
               <p><a href="/book" className="inline-block rounded-md bg-[#c2a15a] px-5 py-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-[#182c3e] transition hover:bg-[#d2b268]">Book now →</a></p>
               <p className="pt-2">3540 Clemmons Road, Suite 111 · Clemmons, NC 27012</p>
               <p>General: <a href="tel:+13367931191" className="hover:text-white">336-793-1191</a> · <a href="mailto:Info@Broyhill.net" className="hover:text-white">Info@Broyhill.net</a></p>
-              <p>Office suites: <a href="mailto:Kristin@Broyhill.net" className="hover:text-white">Kristin@Broyhill.net</a></p>
+              <p>Office suites: <a href="mailto:bledsoesonja1@gmail.com" className="hover:text-white">bledsoesonja1@gmail.com</a></p>
               <p>
                 <a href="https://www.instagram.com/historicbroyhill/" className="text-[#d6b574] hover:text-white">Instagram</a>
                 {" · "}

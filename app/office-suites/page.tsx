@@ -85,7 +85,7 @@ export default function OfficeSuites() {
             </p>
             <p className="mt-4 text-[17px] leading-relaxed text-[#5a6672]">
               Suites open up from time to time. Tell us how many people and offices you need and when you
-              would like to move in, and Kristin will tell you what is available.
+              would like to move in, and Sonja will tell you what is available.
             </p>
             <a href={`mailto:${VENUE.suitesEmail}`} className="mt-6 inline-flex min-h-[44px] items-center text-sm font-semibold text-[#182c3e] underline decoration-[#c2a15a] underline-offset-4 transition-colors duration-200 ease-out hover:text-[#a8853f]">
               Ask about availability →

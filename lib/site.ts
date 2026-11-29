@@ -6,7 +6,7 @@ export const VENUE = {
   phone: "336-793-1191",
   phoneHref: "tel:+13367931191",
   email: "Info@Broyhill.net",
-  suitesEmail: "Kristin@Broyhill.net",
+  suitesEmail: "bledsoesonja1@gmail.com",
   street: "3540 Clemmons Road, Suite 111",
   city: "Clemmons",
   state: "NC",
