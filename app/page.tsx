@@ -348,8 +348,8 @@ export default function Home() {
             <Eyebrow light>Let's plan your event</Eyebrow>
             <h2 className="hb-display mt-4 text-3xl leading-tight text-[#f4ecda] md:text-[2.6rem]">Start with a tour.</h2>
             <p className="mt-4 max-w-md text-[17px] leading-relaxed text-[#bcc6c9]">
-              See the spaces, share your vision, and explore the options for your gathering. Prefer to book
-              directly? Use our booking portal.
+              See the spaces, share your vision, and explore the options for your gathering. Already know
+              your date? Ask for it directly.
             </p>
 
             <div className="mt-7 flex items-center gap-5 border-t border-white/12 pt-6">

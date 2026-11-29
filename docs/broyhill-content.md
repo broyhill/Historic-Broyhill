@@ -90,3 +90,10 @@ candidates: the checkerboard foyer, the concert crowd (shows real capacity in us
 - Typos: "We officer rentals", "It's hallways speak", "is a more than a building", "packed of history", a stray "p****lease".
 - The Dock lives at `/event-space-2/`; page title is just "Broyhill".
 - Virtual Office email labeled Info@ links to Kristin@.
+
+## Owner updates since this inventory (2026-11-29, Ed)
+- Kristin Johnson is no longer with Historic Broyhill. Office-suite inquiries go to Sonja Kennedy,
+  Event Director: 336-908-8382, bledsoesonja1@gmail.com. Do not publish Kristin@Broyhill.net.
+- `broyhill.skedda.com/booking` no longer opens a booking calendar (it redirects to Skedda's home
+  page, checked 2026-11-29). The site sends booking requests to its own `/book` page instead.
+  The lines above record what www.broyhill.net showed on 2026-10-14 and are kept as found.

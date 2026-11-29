@@ -13,7 +13,7 @@ export const VENUE = {
   zip: "27012",
   instagram: "https://www.instagram.com/historicbroyhill/",
   facebook: "https://web.facebook.com/thebroyhill",
-  booking: "https://broyhill.skedda.com/booking",
+  booking: `${SITE_URL}/book`,
 };
 
 /** schema.org EventVenue — only published facts; no hours, prices or coordinates until confirmed. */

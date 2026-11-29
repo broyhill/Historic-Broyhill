@@ -5,10 +5,11 @@
 import { CAMPAIGN_TEMPLATES, type CampaignTemplate } from "./campaign-templates";
 import { newId, type Block, type Brand, type Design } from "./studio";
 import type { BrandKit } from "./brand";
+import { VENUE } from "./site";
 
 // Photos ship with the public site, so the email can reference them by absolute URL.
 export const PHOTO_BASE = "https://historic-broyhill.vercel.app/photos";
-export const BOOKING_URL = "https://broyhill.skedda.com"; // owner-published booking site
+export const BOOKING_URL = VENUE.booking; // the site's own request-a-date page (the Skedda address no longer resolves)
 
 const PHOTO_BY_CATEGORY: Record<string, { file: string; alt: string }> = {
   "Weddings": { file: "magnolia-ceremony.jpg", alt: "A wedding ceremony in the Magnolia Room" },
