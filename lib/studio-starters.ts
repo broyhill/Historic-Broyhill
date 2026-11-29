@@ -9,7 +9,7 @@ import { VENUE } from "./site";
 
 // Photos ship with the public site, so the email can reference them by absolute URL.
 export const PHOTO_BASE = "https://historic-broyhill.vercel.app/photos";
-export const BOOKING_URL = VENUE.booking; // the site's own request-a-date page (the Skedda address no longer resolves)
+export const BOOKING_URL = VENUE.booking; // the site's own request-a-date page
 
 const PHOTO_BY_CATEGORY: Record<string, { file: string; alt: string }> = {
   "Weddings": { file: "magnolia-ceremony.jpg", alt: "A wedding ceremony in the Magnolia Room" },
