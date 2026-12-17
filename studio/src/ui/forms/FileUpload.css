@@ -1,0 +1,471 @@
+/* =====================================================================
+   FileUpload — animated file upload (Glass)
+
+   Colors: the component reads the Glass kit tokens (--pop, --line, --out,
+   --soft, --ac, --acTx, --ink, --tx, --tx2, --tx3, --g2, --g3, --warn,
+   --bad, --bg, --hi). If your project uses other names, override the
+   --fu-* variables below (e.g. .fu { --fu-ac: var(--color-primary); }).
+   Without any token, it falls back to the dark Emerald theme.
+   ===================================================================== */
+
+.fu {
+  --fu-pop: var(--pop, rgba(8, 27, 23, 0.93));
+  --fu-line: var(--line, rgba(255, 255, 255, 0.085));
+  --fu-out: var(--out, rgba(234, 243, 238, 0.22));
+  --fu-soft: var(--soft, rgba(31, 203, 142, 0.15));
+  --fu-ac: var(--ac, #1fcb8e);
+  --fu-ac-tx: var(--acTx, #03150e);
+  --fu-ink: var(--ink, #4fe0ac);
+  --fu-tx: var(--tx, #eaf3ee);
+  --fu-tx2: var(--tx2, rgba(234, 243, 238, 0.74));
+  --fu-tx3: var(--tx3, rgba(234, 243, 238, 0.58));
+  --fu-g2: var(--g2, rgba(255, 255, 255, 0.045));
+  --fu-g3: var(--g3, rgba(255, 255, 255, 0.08));
+  --fu-hi: var(--hi, rgba(255, 255, 255, 0.07));
+  --fu-warn: var(--warn, #f2c65a);
+  --fu-bad: var(--bad, #ee8468);
+  --fu-bg: var(--bg, #03130f);
+  --fu-kc: #c2412a; /* color of the extension badge (PDF by default) */
+  --fu-p: 0; /* progress 0..1, updated by the component during the upload */
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 56px 24px 28px;
+  color: var(--fu-tx);
+  font-family: inherit;
+}
+.fu *,
+.fu *::before,
+.fu *::after {
+  box-sizing: border-box;
+}
+.fu[data-phase='fill'],
+.fu[data-phase='ok1'],
+.fu[data-phase='ok2'],
+.fu[data-phase='done'] {
+  --fu-p: 1;
+}
+.fu[data-kind='img'] { --fu-kc: #7b4fd0; }
+.fu[data-kind='xls'] { --fu-kc: #1e7a4d; }
+.fu[data-kind='doc'] { --fu-kc: #2f62c9; }
+.fu[data-kind='gen'] { --fu-kc: #5c6370; }
+
+/* "Stage" variant: box with a background, for showcases/docs */
+.fu--stage {
+  min-height: 272px;
+  padding: 40px 16px;
+  border-radius: 16px;
+  background: var(--fu-g2);
+  border: 1px solid var(--fu-line);
+  overflow: hidden;
+}
+
+.fu-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.fu-anchor {
+  position: relative;
+  width: 252px;
+  max-width: 100%;
+  height: 52px;
+}
+
+/* ---------- Pill ---------- */
+.fu-pill {
+  --fu-cx: 101px; /* offset that centers the icon in the full pill */
+  position: relative;
+  width: 252px;
+  height: 52px;
+  margin: 0 auto;
+  border-radius: 26px;
+  color: var(--fu-tx);
+  transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fu-pill.ph-hover { transform: scale(1.03); }
+.fu-pill.ph-drop { animation: fuSquish 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.fu-pill.ph-done { width: 132px; }
+
+.fu-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--fu-pop);
+  border: 1px solid var(--fu-line);
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--fu-hi);
+  transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+}
+.fu-pill.ph-idle:hover .fu-clip { border-color: var(--fu-out); }
+.fu-pill.ph-hover .fu-clip { border-color: transparent; }
+.fu-pill:focus-within .fu-clip {
+  box-shadow: 0 0 0 4px var(--fu-soft), 0 14px 28px -16px rgba(0, 0, 0, 0.5);
+}
+/* Uploading: the pill's body is drawn by the SVG silhouette (with the bump) */
+.fu-pill.ph-drop .fu-clip,
+.fu-pill.ph-up .fu-clip {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.fu-dash {
+  position: absolute;
+  inset: -5px;
+  border-radius: 31px;
+  border: 1.5px dashed var(--fu-ac);
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.25s, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.fu-pill.ph-hover .fu-dash { opacity: 1; transform: none; }
+
+.fu-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--fu-soft);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.fu-pill.ph-hover .fu-tint { opacity: 1; }
+
+.fu-prog {
+  position: absolute;
+  inset: 0;
+  background: var(--fu-g3);
+  transform-origin: left;
+  transform: scaleX(var(--fu-p));
+  transition: transform 0.22s linear;
+}
+.fu-pill.ph-up .fu-prog { transition: none; }
+
+/* Fill: comes in from the right with a soft left edge */
+.fu-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -26px;
+  width: calc(100% + 26px);
+  background: linear-gradient(90deg, transparent, var(--fu-ac) 26px);
+  transform: translateX(100%);
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.fu-pill.ph-fill .fu-fill,
+.fu-pill.ph-ok1 .fu-fill,
+.fu-pill.ph-ok2 .fu-fill,
+.fu-pill.ph-done .fu-fill {
+  transform: none;
+}
+
+/* ---------- Silhouette with the bump ("gooey" filter inside the SVG) ---------- */
+.fu-sil {
+  position: absolute;
+  left: -40px;
+  top: -28px;
+  width: 332px;
+  height: 108px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.26));
+  transition: opacity 0.25s;
+}
+.fu-pill.ph-drop .fu-sil,
+.fu-pill.ph-up .fu-sil { opacity: 1; }
+/* the bump follows the file: 34px (start) -> 176px (end) */
+.fu-bx { transform: translateX(calc(34px + var(--fu-p) * 142px)); }
+.fu-bump {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scaleY(0.65);
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.fu-pill.ph-drop .fu-bump {
+  transform: scaleY(1);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fu-pill.ph-up .fu-bump { transform: scaleY(1); }
+
+/* ---------- Icon ---------- */
+.fu-ico {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--fu-g3);
+  color: var(--fu-tx2);
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.3s,
+    color 0.3s;
+}
+.fu-ico svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.25s, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fu-pill.ph-hover .fu-ico { background: var(--fu-ac); color: var(--fu-ac-tx); }
+.fu-pill.ph-drop .fu-ico,
+.fu-pill.ph-up .fu-ico,
+.fu-pill.ph-fill .fu-ico { color: var(--fu-tx3); }
+.fu-pill.ph-ok1 .fu-ico,
+.fu-pill.ph-ok2 .fu-ico {
+  background: transparent;
+  color: var(--fu-ac-tx);
+  transform: translateX(var(--fu-cx));
+}
+.fu-pill.ph-done .fu-ico { background: transparent; color: var(--fu-ac-tx); }
+.fu-pill.ph-ok2 .fu-cl,
+.fu-pill.ph-done .fu-cl { opacity: 0; transform: scale(0.4); }
+.fu-pill.ph-ok1 .fu-arr { animation: fuArr 0.6s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fu-ck { opacity: 0; transform: scale(0.4); stroke-width: 2.4 !important; }
+.fu-ck path {
+  stroke-dasharray: 21;
+  stroke-dashoffset: 21;
+  transition: stroke-dashoffset 0.4s 0.12s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.fu-pill.ph-ok2 .fu-ck,
+.fu-pill.ph-done .fu-ck { opacity: 1; transform: none; }
+.fu-pill.ph-ok2 .fu-ck path,
+.fu-pill.ph-done .fu-ck path { stroke-dashoffset: 0; }
+
+/* ---------- Labels ---------- */
+.fu-lbls { position: absolute; left: 51px; right: 16px; top: 0; bottom: 0; }
+.fu-l {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 52px;
+  line-height: 52px;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fu-pill.ph-idle .fu-l--idle,
+.fu-pill.ph-hover .fu-l--hover,
+.fu-pill.ph-drop .fu-l--name,
+.fu-pill.ph-up .fu-l--name,
+.fu-pill.ph-done .fu-l--done,
+.fu-pill.ph-error .fu-l--err { opacity: 1; transform: none; }
+.fu-l--hover { color: var(--fu-ink); }
+.fu-l--done { color: var(--fu-ac-tx); }
+.fu-l--err { color: var(--fu-bad); }
+.fu-l--name { left: -51px; right: -16px; padding: 0 52px; text-align: center; }
+
+/* ---------- Percentage (moves along with the file) ---------- */
+.fu-pct {
+  position: absolute;
+  bottom: calc(100% + 22px);
+  left: calc(67px + var(--fu-p) * 142px);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fu-tx3);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.25s, color 0.3s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fu-pct.warm { color: var(--fu-warn); }
+.fu-pct.ok { color: var(--fu-ink); }
+.fu-pill.ph-up .fu-pct,
+.fu-pill.ph-fill .fu-pct { opacity: 1; transform: translateX(-50%); }
+
+/* ---------- Real input (covers the pill; opens the picker on click) ---------- */
+.fu-in {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  border-radius: inherit;
+  font-size: 0;
+}
+.fu-in:disabled { cursor: default; }
+.fu-in::file-selector-button { cursor: pointer; }
+
+/* ---------- "Uploaded" bubbles ---------- */
+.fu-sp {
+  position: absolute;
+  right: 8px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--fu-ac);
+  opacity: 0;
+  pointer-events: none;
+}
+.fu-sp.s2 { right: 22px; width: 4px; height: 4px; --x: -8px; --y: -30px; }
+.fu-sp.s3 { right: -3px; top: 7px; width: 5px; height: 5px; --x: 12px; --y: -22px; }
+.fu-pill.ph-done .fu-sp { animation: fuSpark 1.3s 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fu-pill.ph-done .fu-sp.s2 { animation-delay: 0.5s; }
+.fu-pill.ph-done .fu-sp.s3 { animation-delay: 0.7s; }
+
+/* ---------- File (demo flight + trip along the progress) ---------- */
+.fu-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 44px;
+  height: 56px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-40px, -92px) rotate(-9deg);
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35));
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s, filter 0.3s;
+}
+.fu-card.c-away { opacity: 1; transform: translate(-40px, -92px) rotate(-9deg); }
+.fu-card.c-near { opacity: 1; transform: translate(14px, -76px) rotate(-4deg); }
+.fu-card.c-over { opacity: 1; transform: translate(6px, -32px) rotate(5deg); }
+.fu-card.c-in {
+  opacity: 0.82;
+  transform: translate(45px, -2px) rotate(0deg);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.2));
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s, filter 0.3s;
+}
+.fu-card.c-trav {
+  opacity: 0.82;
+  transform: translate(calc(45px + var(--fu-p) * 142px), -2px) rotate(0deg);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.2));
+  transition: opacity 0.3s, filter 0.3s;
+}
+.fu-card.c-out {
+  opacity: 0;
+  transform: translate(187px, -2px) scale(0.6);
+  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s;
+}
+.fu-card-in {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 56px;
+  padding-top: 10px;
+  border-radius: 5px;
+  background: #fbfcfb;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  animation: fuDrift 2.4s ease-in-out infinite alternate;
+}
+.fu-card.c-in .fu-card-in,
+.fu-card.c-trav .fu-card-in,
+.fu-card.c-out .fu-card-in { animation: none; }
+.fu-card-in::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  background: #d5dbd7;
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+.fu-card-in .ln {
+  display: block;
+  width: 20px;
+  height: 3px;
+  margin: 0 0 4px 8px;
+  border-radius: 2px;
+  background: #cdd3cf;
+}
+.fu-card-in .ln.s { width: 13px; }
+.fu-ext {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  height: 13px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--fu-kc);
+  color: #fff;
+  font-size: 7px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 13px;
+  letter-spacing: 0.02em;
+}
+.fu-cur {
+  position: absolute;
+  left: 34px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  transition: opacity 0.2s;
+}
+.fu-cur path {
+  fill: var(--fu-tx);
+  stroke: var(--fu-bg);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.fu-card.c-in .fu-cur,
+.fu-card.c-trav .fu-cur,
+.fu-card.c-out .fu-cur { opacity: 0; }
+
+/* ---------- Error ---------- */
+.fu-pill.ph-error .fu-tint {
+  opacity: 1;
+  background: color-mix(in srgb, var(--fu-bad) 16%, transparent);
+}
+.fu-pill.ph-error .fu-ico { color: var(--fu-bad); }
+.fu-pill.ph-error .fu-clip { border-color: color-mix(in srgb, var(--fu-bad) 45%, transparent); }
+
+@keyframes fuSquish {
+  0% { transform: scale(1.06, 0.9); }
+  45% { transform: scale(0.97, 1.06); }
+  100% { transform: none; }
+}
+@keyframes fuDrift {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(3px, -4px) rotate(2.5deg); }
+}
+@keyframes fuArr {
+  0% { transform: translateY(6px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes fuSpark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x, 6px), var(--y, -26px)) scale(1); }
+}
+
+@media (max-width: 380px) {
+  .fu { padding-left: 8px; padding-right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fu *,
+  .fu *::before,
+  .fu *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

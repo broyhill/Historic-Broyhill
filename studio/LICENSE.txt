@@ -1,0 +1,47 @@
+GLASS TEMPLATE LICENSE
+Version 1.0
+
+Copyright (c) 2026 TwoFactory (https://twofactory.com.br). All rights reserved.
+
+This license is between TwoFactory and the person or company that bought Glass
+("you"). Glass means the source code, styles and documentation in this package.
+
+1. What you can do
+   - Use Glass in any number of your own projects, commercial or not.
+   - Use Glass in projects you build for clients, and hand the finished project,
+     with its source code, to that client.
+   - Change any part of it, and remove the TwoFactory name and logo.
+   - Let the people who work on those projects with you use the code.
+
+2. What you cannot do
+   - Resell, share, publish or give away Glass itself, changed or not, as a
+     template, theme, UI kit, starter or component library.
+   - Put the source code in a public repository.
+   - Offer it inside a tool whose purpose is to let others generate or download
+     templates, pages or components.
+   - Use the TwoFactory name or logo in a way that suggests we made or endorse
+     your product.
+
+3. Your clients
+   A client who receives a finished project may use and change it as part of that
+   project. The client may not take Glass out of it to sell or share it.
+
+4. Third-party material
+   Open source packages installed by npm keep their own licenses.
+   The card identification data in src/ui/card-id/bins.br.json comes from
+   bin-list-data, by Venelin Kochev
+   (https://github.com/venelinkochev/bin-list-data), under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/). It was filtered to Brazil and
+   normalized. Keep this credit if you use or share that data.
+   Card network and bank names belong to their owners and are used only to
+   identify cards.
+
+5. No warranty
+   Glass is provided "as is", without warranty of any kind. To the extent the law
+   allows, TwoFactory is not liable for damages arising from its use, and total
+   liability is limited to the amount you paid. Nothing here limits rights that
+   consumer law gives you.
+
+6. End of the license
+   The license has no end date. It ends if you break section 2 and do not fix it
+   within 30 days of being told. Refunded purchases lose the license.

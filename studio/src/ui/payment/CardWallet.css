@@ -1,0 +1,46 @@
+/* =====================================================================
+   CardWallet — stitched leather wallet (Glass)
+
+   The stage is a fixed 400 × 660 px and is scaled to fit the width.
+   Card position, rotation and layer come from walletEngine.ts.
+   The leather is dark in both themes, like the plastic of the cards.
+   ===================================================================== */
+
+.cw {
+  --cw-1: #2a2d31;
+  --cw-2: #15171a;
+  --cw-3: #0c0d0f;
+  --cw-text: #f3f5f4;
+  --cw-text-2: #b4bab7;
+  position: relative;
+}
+.cw-stage { position: absolute; top: 0; left: 50%; transform: translateX(-50%); transform-origin: top center; }
+
+.cw-back,
+.cw-pocket { position: absolute; left: 4px; width: 392px; pointer-events: none; }
+.cw-back {
+  top: 340px;
+  height: 296px;
+  border-radius: 44px;
+  background: linear-gradient(180deg, var(--cw-2), var(--cw-3));
+  box-shadow: 0 40px 60px -28px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+/* Between the layers of the stored cards (2 to 49) and the ones outside (70 to 80). */
+.cw-pocket { top: 408px; height: 228px; z-index: 50; filter: drop-shadow(0 -7px 9px rgb(0 0 0 / 0.38)); }
+.cw-pocket svg { display: block; width: 100%; }
+.cw-stop-1 { stop-color: var(--cw-1); }
+.cw-stop-2 { stop-color: var(--cw-2); }
+.cw-edge { fill: none; stroke: rgb(255 255 255 / 0.28); }
+.cw-stitch { fill: none; stroke: rgb(255 255 255 / 0.22); stroke-width: 1.6; stroke-dasharray: 7 5; stroke-linecap: round; }
+.cw-text { position: absolute; inset: 112px 24px auto; display: grid; margin: 0; text-align: center; color: var(--cw-text); }
+.cw-text b { font-size: 17px; font-weight: 500; }
+.cw-text span { font-size: 14px; color: var(--cw-text-2); }
+
+.cw-card { position: absolute; top: 0; left: 30px; width: 340px; padding: 0; border: 0; background: none; border-radius: 18px; text-align: left; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.cw-draft { pointer-events: none; }
+/* Here the wallet physics does the tilting and turning. */
+.cw-card .pc-tilt { transform: none; }
+.cw-card .pc-flip { transition: none; }
+.cw-card .pc-star { display: none; }
+.cw-card .pc-face { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 -2px 12px rgb(0 0 0 / 0.25); }
+.cw-card[data-shine] .pc-sheen { animation: pc-sheen 1s 0.1s ease-out 1; }

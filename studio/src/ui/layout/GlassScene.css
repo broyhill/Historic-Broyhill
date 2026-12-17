@@ -1,0 +1,83 @@
+/* Thick glass over a blurred scene: leaves in dark mode, sky in light mode.
+   The blur sits on ::before, not on the panel itself, so a card inside a window still sees the scene. */
+.gs {
+  position: relative;
+  isolation: isolate;
+  --tx2: color-mix(in srgb, var(--tx) 82%, transparent);
+  --tx3: color-mix(in srgb, var(--tx) 68%, transparent);
+}
+[data-mode='dark'] .gs {
+  --line: rgb(255 255 255 / 0.13);
+  --g2: rgb(255 255 255 / 0.1);
+  --g3: rgb(255 255 255 / 0.12);
+  --gs-window: linear-gradient(150deg, color-mix(in srgb, var(--bg) 56%, transparent), color-mix(in srgb, var(--bg) 70%, transparent));
+  --gs-card: linear-gradient(150deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.045) 45%, rgb(255 255 255 / 0.07));
+  --gs-rim: linear-gradient(140deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1) 28%, rgb(255 255 255 / 0.04) 62%, rgb(255 255 255 / 0.34));
+  --gs-in: inset 0 1px 14px rgb(255 255 255 / 0.05), 0 24px 50px -24px rgb(0 0 0 / 0.65);
+  --gs-scene: url('./scenes/leaves.webp');
+  --gs-tint: 68%;
+}
+[data-mode='light'] .gs {
+  --line: color-mix(in srgb, var(--tx) 14%, transparent);
+  --g2: rgb(255 255 255 / 0.55);
+  --g3: color-mix(in srgb, var(--tx) 13%, transparent);
+  --gs-window: linear-gradient(150deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.36));
+  --gs-card: linear-gradient(150deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.46) 55%, rgb(255 255 255 / 0.58));
+  --gs-rim: linear-gradient(140deg, white, rgb(255 255 255 / 0.5) 30%, rgb(255 255 255 / 0.2) 62%, white);
+  --gs-in: inset 0 1px 16px rgb(255 255 255 / 0.55), 0 24px 46px -26px color-mix(in srgb, var(--tx) 50%, transparent);
+  --gs-scene: url('./scenes/sky.webp');
+  --gs-tint: 52%;
+}
+
+.gs-scene { position: fixed; inset: -3%; z-index: -1; isolation: isolate; background: var(--bg); animation: gs-drift 26s ease-in-out infinite alternate; }
+.gs-scene::before { content: ''; position: absolute; inset: 0; background: var(--gs-scene) center / cover; }
+/* The pictures are green and blue. Every other theme gets them in its own color. */
+.gs-scene::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--ac) var(--gs-tint), gray); mix-blend-mode: color; }
+[data-tenant='emerald'][data-mode='dark'] .gs-scene::after,
+[data-tenant='sapphire'][data-mode='light'] .gs-scene::after { display: none; }
+@keyframes gs-drift { to { transform: scale(1.06) translate(-1%, 1%); } }
+
+.gs-panel { position: relative; isolation: isolate; min-width: 0; }
+.gs-panel::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--gs-card); box-shadow: var(--gs-in);
+  backdrop-filter: blur(20px) saturate(165%); -webkit-backdrop-filter: blur(20px) saturate(165%);
+}
+/* A rim of light: bright on the corner the light comes from, almost gone in the middle. */
+.gs-panel::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: var(--gs-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.gs-window::before {
+  background: var(--gs-window); box-shadow: 0 50px 100px -40px rgb(0 10 30 / 0.6);
+  backdrop-filter: blur(13px) saturate(150%); -webkit-backdrop-filter: blur(13px) saturate(150%);
+}
+/* One card per screen in the theme color. */
+.gs-fill {
+  color: var(--acTx);
+  background:
+    radial-gradient(120% 90% at 12% 0, rgb(255 255 255 / 0.4), transparent 46%),
+    linear-gradient(145deg, color-mix(in oklab, var(--ac) 82%, white), var(--ac) 55%, color-mix(in oklab, var(--ac) 82%, black));
+}
+.gs-solid { --tx: var(--acTx); --tx2: var(--acTx); --tx3: var(--acTx); --g2: color-mix(in srgb, var(--acTx) 18%, transparent); --g3: color-mix(in srgb, var(--acTx) 24%, transparent); color: var(--acTx); }
+.gs-solid::before {
+  background:
+    radial-gradient(120% 90% at 12% 0, rgb(255 255 255 / 0.4), transparent 46%),
+    linear-gradient(145deg, color-mix(in oklab, var(--ac) 82%, white), var(--ac) 55%, color-mix(in oklab, var(--ac) 82%, black));
+  box-shadow: 0 22px 44px -18px var(--ac), inset 0 -14px 30px -18px rgb(0 0 0 / 0.3);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.gs-enter > * { animation: gs-enter 0.9s var(--ease-out-expo) backwards; }
+.gs-enter > :nth-child(1) { animation-delay: 0.12s; }
+.gs-enter > :nth-child(2) { animation-delay: 0.21s; }
+.gs-enter > :nth-child(3) { animation-delay: 0.3s; }
+.gs-enter > :nth-child(4) { animation-delay: 0.39s; }
+.gs-enter > :nth-child(5) { animation-delay: 0.48s; }
+.gs-enter > :nth-child(6) { animation-delay: 0.57s; }
+.gs-enter > :nth-child(7) { animation-delay: 0.66s; }
+@keyframes gs-enter { from { opacity: 0; transform: translateY(26px) scale(0.97) rotate(0.6deg); filter: blur(14px); } }
+
+/* irisSwitch(): the old screen stays still while the new one opens in a circle. */
+.iris::view-transition-old(root), .iris::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
