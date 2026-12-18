@@ -1,3 +1,4 @@
+import { LEAD_EXTRAS, type LeadExtraKey } from "@/lib/lead-extras";
 // Minimal RFC 4180 CSV reader + header mapper for the lead importer.
 // Runs in the browser (no dependency) so we can preview a file before upload.
 
@@ -42,6 +43,11 @@ export interface MappedLead {
   company: string | null;
   phone: string | null;
   linkedinId: string | null;
+  city?: string | null;
+  state?: string | null;
+  // Address and social details, keyed as in lib/lead-extras.ts.
+  extras?: Partial<Record<LeadExtraKey, string>>;
+  tags?: string[];
 }
 
 export interface MapResult {
@@ -51,6 +57,19 @@ export interface MapResult {
 }
 
 const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// Other header spellings accepted for the address and social columns.
+const EXTRA_ALIASES: Partial<Record<LeadExtraKey, string[]>> = {
+  streetAddress: ["address", "street", "address1", "mailingaddress"],
+  zip: ["zipcode", "postalcode", "postcode"],
+  websiteUrl: ["websiteurl", "url", "web", "site"],
+  instagramUrl: ["instagramurl", "ig"],
+  facebookUrl: ["facebookurl", "fb"],
+  tiktokUrl: ["tiktokurl"],
+  pinterestUrl: ["pinteresturl"],
+  youtubeUrl: ["youtubeurl"],
+  twitterUrl: ["twitter", "x", "twitterurl"],
+};
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Find the first header whose normalized form matches one of the candidates
@@ -74,7 +93,16 @@ export function mapRowsToLeads(rows: string[][]): MapResult {
     company: findCol(headers, ["company", "companyname", "organization", "organisation", "org", "business", "account"]),
     phone: findCol(headers, ["phone", "phonenumber", "mobile", "cell", "cellphone", "tel", "telephone"], ["phone", "mobile"]),
     linkedin: findCol(headers, ["linkedin", "linkedinurl", "linkedinprofile"], ["linkedin"]),
+    city: findCol(headers, ["city", "town"]),
+    state: findCol(headers, ["state", "st", "province"]),
+    tags: findCol(headers, ["tags", "tag", "category", "categories"]),
   };
+  // The address and social columns, matched by the same headers the export
+  // writes (plus a few common spellings), so an exported file imports back whole.
+  const extraIdx = LEAD_EXTRAS.map((e) => ({
+    key: e.key,
+    i: findCol(headers, [norm(e.label), ...(EXTRA_ALIASES[e.key] || [])]),
+  })).filter((e) => e.i >= 0);
 
   const cell = (r: string[], i: number) => (i >= 0 ? (r[i] ?? "").trim() : "");
   const leads: MappedLead[] = [];
@@ -94,6 +122,14 @@ export function mapRowsToLeads(rows: string[][]): MapResult {
       company: cell(row, idx.company) || null,
       phone: cell(row, idx.phone) || null,
       linkedinId: cell(row, idx.linkedin) || null,
+      ...(idx.city >= 0 ? { city: cell(row, idx.city) || null } : {}),
+      ...(idx.state >= 0 ? { state: cell(row, idx.state) || null } : {}),
+      ...(extraIdx.length
+        ? { extras: Object.fromEntries(extraIdx.map((e) => [e.key, cell(row, e.i)]).filter(([, v]) => v)) }
+        : {}),
+      ...(idx.tags >= 0
+        ? { tags: cell(row, idx.tags).split(/[;,]/).map((t) => t.trim()).filter(Boolean) }
+        : {}),
     });
   }
 
@@ -107,6 +143,10 @@ export function mapRowsToLeads(rows: string[][]): MapResult {
       company: label(idx.company),
       phone: label(idx.phone),
       linkedin: label(idx.linkedin),
+      city: label(idx.city),
+      state: label(idx.state),
+      details: extraIdx.map((e) => headers[e.i]).join(", ") || null,
+      tags: label(idx.tags),
     },
   };
 }

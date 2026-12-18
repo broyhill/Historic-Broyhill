@@ -647,7 +647,7 @@ export default function LeadsPanel() {
 
             <div className="rounded-md border border-line bg-canvas p-3 space-y-1.5">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-subtle mb-1">Detected columns</div>
-              {(["email", "name", "company", "phone", "linkedin"] as const).map((f) => (
+              {(["email", "name", "company", "phone", "linkedin", "city", "state", "details", "tags"] as const).map((f) => (
                 <div key={f} className="flex items-center justify-between text-xs">
                   <span className="text-muted capitalize">{f}</span>
                   <span className={preview.columns[f] ? "text-ink font-medium" : "text-faint"}>

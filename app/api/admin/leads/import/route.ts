@@ -84,11 +84,13 @@ export async function POST(request: Request) {
     // Which of these emails already exist?
     const existing = await prisma.leadProfile.findMany({
       where: { email: { in: cleaned.map((l) => l.email) } },
-      select: { email: true, customFields: true },
+      select: { email: true, customFields: true, notes: true },
     });
     const existingSet = new Set(existing.map((e) => e.email));
     // Extras merge into whatever the lead already carries; they never replace it.
     const existingFields = new Map(existing.map((e) => [e.email, e.customFields]));
+    // Imported notes fill an empty notes field; they never overwrite notes someone wrote.
+    const hasNotes = new Set(existing.filter((e) => e.notes && e.notes.trim()).map((e) => e.email));
     const mergedFields = (l: (typeof cleaned)[number]): Prisma.InputJsonValue | undefined => {
       const extras = (l.extras || {}) as Record<string, string>;
       const tags = l.tags || [];
@@ -125,6 +127,7 @@ export async function POST(request: Request) {
               ...(l.linkedinId ? { linkedinId: l.linkedinId } : {}),
               ...(l.city ? { city: l.city } : {}),
               ...(l.state ? { state: l.state } : {}),
+              ...(l.notes && !hasNotes.has(l.email) ? { notes: l.notes } : {}),
               ...(mergedFields(l) ? { customFields: mergedFields(l) } : {}),
             },
             create: {
