@@ -79,7 +79,7 @@ export async function GET(request: Request) {
   }
 }
 
-// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email?, name?, linkedinId? }
+// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email?, name?, linkedinId?, company?, city?, state? }
 // merges the given keys into lead.customFields (null deletes a key) so the
 // enrichment modules stay revisable by hand. `email` replaces the contact's
 // address; it must be a valid address that no other contact already uses.
@@ -128,6 +128,17 @@ export async function PATCH(request: Request) {
       }
     }
 
+    // `company`, `city` and `state` replace that field; null or "" clears it
+    // (used to blank junk values such as the text "null" left by an import).
+    const plain: Record<string, string | null> = {};
+    for (const key of ["company", "city", "state"] as const) {
+      if (body[key] === undefined) continue;
+      if (body[key] === null || body[key] === "") { plain[key] = null; continue; }
+      const next = typeof body[key] === "string" ? body[key].replace(/\s+/g, " ").trim() : "";
+      if (!next || next.length > 200) return NextResponse.json({ error: `Enter a valid ${key}.` }, { status: 400 });
+      plain[key] = next;
+    }
+
     // `name` replaces the display name and re-splits it into its parts.
     let nameData: Record<string, string | null> = {};
     if (body.name !== undefined) {
@@ -142,6 +153,7 @@ export async function PATCH(request: Request) {
       data: {
         ...(email ? { email } : {}),
         ...(linkedinId !== undefined ? { linkedinId } : {}),
+        ...plain,
         ...nameData,
         customFields: base as Prisma.InputJsonValue,
         ...(typeof body.notes === "string" ? { notes: body.notes.slice(0, 5000) } : {}),
