@@ -10,7 +10,9 @@ function csvCell(value: unknown): string {
   // A text cell that a spreadsheet would run as a formula gets a leading
   // apostrophe so it opens as text. Plain phone numbers and negative numbers
   // (which also start with + or -) are left alone.
-  if (typeof value === "string" && (/^[=@\t\r]/.test(s) || (/^[+-]/.test(s) && !/^[+-][\d\s().-]*$/.test(s)))) s = `'${s}`;
+  // Leading whitespace is ignored for the test, since a spreadsheet ignores it too.
+  const lead = s.replace(/^\s+/, "");
+  if (typeof value === "string" && (/^[=@]/.test(lead) || (/^[+-]/.test(lead) && !/^[+-][\d\s().-]*$/.test(lead)))) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -125,9 +125,15 @@ ${EMAIL_SIGNATURE}`;
       ? (existing.customFields as Record<string, unknown>) : {};
     // Imported and hand-edited tags are a list; keep it a list and add the
     // form's tags to it. Otherwise tags stay the plain string they always were.
+    // Text-message consent is never carried over: an earlier opt-in is dropped
+    // from the list, so the contact is opted in only if this form says so.
+    const SMS_OPT_IN = /sms\s*opt-?in/i;
     const mergedTags = Array.isArray(prevFields.tags)
       ? Array.from(new Set([
-          ...prevFields.tags.filter((t): t is string => typeof t === 'string' && !!t.trim()).map((t) => t.trim()),
+          ...prevFields.tags
+            .filter((t): t is string => typeof t === 'string' && !!t.trim())
+            .map((t) => t.trim())
+            .filter((t) => !SMS_OPT_IN.test(t)),
           ...String(tags).split(',').map((t) => t.trim()).filter(Boolean),
         ]))
       : tags;
@@ -187,7 +193,9 @@ ${EMAIL_SIGNATURE}`;
 
     return NextResponse.json({
       success: true,
-      lead: { id: lead.id, email: lead.email, name: lead.name, score: lead.leadScore },
+      // Echo the name this form sent, never the stored one: the public form
+      // must not reveal who an email address belongs to.
+      lead: { id: lead.id, email: lead.email, name, score: lead.leadScore },
       stagedCampaignId: campaign.id
     }, { status: 200 });
   } catch (error: any) {
