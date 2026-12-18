@@ -10,9 +10,11 @@ export interface LeadFilters {
   // contacts). "has-company-linkedin" shows enriched ones.
   gap?: string | null;
   business?: string | null;
+  // One tag from the lead's tag list (e.g. "Event Planner", "Caterer").
+  tag?: string | null;
 }
 
-export function buildLeadWhere({ q, track, status, gap, business }: LeadFilters): Prisma.LeadProfileWhereInput {
+export function buildLeadWhere({ q, track, status, gap, business, tag }: LeadFilters): Prisma.LeadProfileWhereInput {
   const where: Prisma.LeadProfileWhereInput = {};
   const and: Prisma.LeadProfileWhereInput[] = [];
 
@@ -33,6 +35,8 @@ export function buildLeadWhere({ q, track, status, gap, business }: LeadFilters)
   if (gap === "no-name") and.push({ OR: [{ name: null }, { name: "" }] });
   else if (gap === "no-company") and.push({ OR: [{ company: null }, { company: "" }] });
   else if (gap === "has-company-linkedin") where.companyLinkedin = { not: null };
+
+  if (tag && tag !== "ALL") and.push({ customFields: { path: ["tags"], array_contains: [tag] } });
 
   if (and.length) where.AND = and;
   return where;

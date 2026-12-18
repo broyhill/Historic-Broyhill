@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { buildLeadWhere, LEAD_SELECT } from "@/lib/leads-query";
-import { LEAD_EXTRAS, leadExtras } from "@/lib/lead-extras";
+import { LEAD_EXTRAS, leadExtras, leadTags } from "@/lib/lead-extras";
 
 // RFC 4180 field: wrap in quotes and double any internal quotes whenever the
 // value contains a comma, quote, or newline. Null/undefined become empty.
@@ -15,6 +15,7 @@ const HEADERS = [
   "Company", "Email", "Phone", "LinkedIn", "Company LinkedIn",
   "City", "State", "Score", "Status", "Interest", "Source", "Est. Value", "Captured",
   ...LEAD_EXTRAS.map((e) => e.label),
+  "Tags",
 ];
 
 export async function GET(request: Request) {
@@ -24,6 +25,9 @@ export async function GET(request: Request) {
       q: searchParams.get("q"),
       track: searchParams.get("track"),
       status: searchParams.get("status"),
+      gap: searchParams.get("gap"),
+      business: searchParams.get("business"),
+      tag: searchParams.get("tag"),
     });
 
     const leads = await prisma.leadProfile.findMany({
@@ -41,6 +45,7 @@ export async function GET(request: Request) {
         l.city, l.state, l.leadScore, l.leadStatus, l.primaryTrack, l.leadSource,
         l.estimatedValue, l.createdAt.toISOString(),
         ...LEAD_EXTRAS.map((e) => extras[e.key]),
+        leadTags(l.customFields).join("; "),
       ].map(csvCell).join(",");
     });
 

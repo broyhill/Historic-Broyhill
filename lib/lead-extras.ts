@@ -36,3 +36,23 @@ export function cleanLeadExtra(key: LeadExtraKey, value: unknown): string {
   if (def?.url) return /^https?:\/\/[^\s<>"']+$/i.test(v) ? v : "";
   return v;
 }
+
+// The lead's tag list (customFields.tags), as clean strings.
+export function leadTags(customFields: unknown): string[] {
+  const cf = customFields && typeof customFields === "object" && !Array.isArray(customFields)
+    ? (customFields as Record<string, unknown>) : {};
+  return Array.isArray(cf.tags) ? cf.tags.filter((t): t is string => typeof t === "string" && !!t.trim()).map((t) => t.trim()) : [];
+}
+
+// Clean an incoming tag list: short plain labels, no duplicates, at most 20.
+export function cleanTags(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const t of value) {
+    if (typeof t !== "string") continue;
+    const v = t.replace(/\s+/g, " ").trim();
+    if (v && v.length <= 40 && !out.some((o) => o.toLowerCase() === v.toLowerCase())) out.push(v);
+    if (out.length === 20) break;
+  }
+  return out;
+}

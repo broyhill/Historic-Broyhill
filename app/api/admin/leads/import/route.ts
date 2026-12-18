@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { LEAD_EXTRAS, cleanLeadExtra, type LeadExtraKey } from "@/lib/lead-extras";
+import { LEAD_EXTRAS, cleanLeadExtra, cleanTags, leadTags, type LeadExtraKey } from "@/lib/lead-extras";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_TRACK = "Client List";
@@ -21,6 +21,8 @@ interface IncomingLead {
   notes?: string | null;
   // Address and social details, keyed as in lib/lead-extras.ts.
   extras?: Partial<Record<LeadExtraKey, string | null>> | null;
+  // Tags to add to the lead (e.g. ["Event Planner"]); existing tags are kept.
+  tags?: string[] | null;
 }
 
 // A short plain label (interest, status, source); anything else is dropped.
@@ -71,6 +73,7 @@ export async function POST(request: Request) {
         extras: Object.fromEntries(
           LEAD_EXTRAS.map((e) => [e.key, cleanLeadExtra(e.key, r.extras?.[e.key])]).filter(([, v]) => v)
         ),
+        tags: cleanTags(r.tags),
       });
     }
     const cleaned = Array.from(byEmail.values());
@@ -88,10 +91,13 @@ export async function POST(request: Request) {
     const existingFields = new Map(existing.map((e) => [e.email, e.customFields]));
     const mergedFields = (l: (typeof cleaned)[number]): Prisma.InputJsonValue | undefined => {
       const extras = (l.extras || {}) as Record<string, string>;
-      if (Object.keys(extras).length === 0) return undefined;
+      const tags = l.tags || [];
+      if (Object.keys(extras).length === 0 && tags.length === 0) return undefined;
       const prev = existingFields.get(l.email);
       const base = prev && typeof prev === "object" && !Array.isArray(prev) ? (prev as Record<string, unknown>) : {};
-      return { ...base, ...extras } as Prisma.InputJsonValue;
+      const merged: Record<string, unknown> = { ...base, ...extras };
+      if (tags.length) merged.tags = cleanTags([...leadTags(prev), ...tags]);
+      return merged as Prisma.InputJsonValue;
     };
     const toCreate = cleaned.filter((l) => !existingSet.has(l.email)).length;
     const toUpdate = cleaned.length - toCreate;

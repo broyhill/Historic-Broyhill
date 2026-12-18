@@ -44,6 +44,8 @@ export default function LeadsPanel() {
   const [profileId, setProfileId] = useState<string | null>(null);
   const [tracks, setTracks] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [tag, setTag] = useState("ALL");
   const [loading, setLoading] = useState(true);
 
   const [q, setQ] = useState("");
@@ -241,8 +243,9 @@ export default function LeadsPanel() {
     if (status !== "ALL") p.set("status", status);
     if (gap !== "ALL") p.set("gap", gap);
     if (business !== "ALL") p.set("business", business);
+    if (tag !== "ALL") p.set("tag", tag);
     return p.toString();
-  }, [debouncedQ, track, status, gap, business]);
+  }, [debouncedQ, track, status, gap, business, tag]);
 
   useEffect(() => {
     let cancelled = false;
@@ -257,6 +260,7 @@ export default function LeadsPanel() {
         if (data.leads) setLeads(data.leads);
         if (data.tracks) setTracks(data.tracks);
         if (data.statuses) setStatuses(data.statuses);
+        if (data.tags) setTags(data.tags);
         if (data.businesses) setBusinesses(data.businesses);
       })
       .catch((e) => console.error(e))
@@ -356,6 +360,12 @@ export default function LeadsPanel() {
           <option value="ALL">All interests</option>
           {tracks.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
+        {tags.length > 0 && (
+          <select value={tag} onChange={(e) => setTag(e.target.value)} className="ins-input rounded-md px-3 py-2.5 text-xs" title="Show one category of contact">
+            <option value="ALL">All tags</option>
+            {tags.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        )}
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="ins-input rounded-md px-3 py-2.5 text-xs">
           <option value="ALL">All statuses</option>
           {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
