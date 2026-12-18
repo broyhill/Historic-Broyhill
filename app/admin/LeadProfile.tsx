@@ -150,6 +150,30 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
     } catch (e: any) { setError(e.message); } finally { setSaving(false); }
   }, [nameDraft, leadId, load]);
 
+  // Company, city and state: corrected together. Only a field that was changed
+  // to a non-empty value is sent, so an edit never blanks what is on file.
+  const [orgDraft, setOrgDraft] = useState<{ company: string; city: string; state: string } | null>(null);
+  const saveOrg = useCallback(async (current: { company?: string | null; city?: string | null; state?: string | null }) => {
+    if (orgDraft === null) return;
+    const changes: Record<string, string> = {};
+    for (const key of ["company", "city", "state"] as const) {
+      const next = orgDraft[key].trim();
+      if (next && next !== (current[key] || "")) changes[key] = next;
+    }
+    if (Object.keys(changes).length === 0) { setOrgDraft(null); return; }
+    setSaving(true); setError(null);
+    try {
+      const res = await fetch("/api/admin/leads/profile", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: leadId, ...changes }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "Save failed.");
+      setOrgDraft(null);
+      await load();
+    } catch (e: any) { setError(e.message); } finally { setSaving(false); }
+  }, [orgDraft, leadId, load]);
+
   const removeLead = useCallback(async (email: string) => {
     if (!window.confirm(`Delete ${email} from the contact list? Their activity history goes too. This cannot be undone.`)) return;
     setSaving(true); setError(null);
@@ -206,9 +230,29 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
                 <button type="button" onClick={() => { setNameDraft(null); setError(null); }} className="text-[12px] text-subtle underline hover:text-ink">Cancel</button>
               </form>
             )}
-            <p className="text-[13px] text-muted">
-              {[l?.company, [l?.city, l?.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
-            </p>
+            {orgDraft === null ? (
+              <p className="text-[13px] text-muted">
+                {[l?.company, [l?.city, l?.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ") || "No company or location on file"}
+                {l && (
+                  <button type="button" onClick={() => setOrgDraft({ company: l.company || "", city: l.city || "", state: l.state || "" })}
+                    className="ml-2 text-[12px] text-subtle underline hover:text-ink">Change</button>
+                )}
+              </p>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); if (l) saveOrg(l); }} className="mt-1 flex flex-wrap items-center gap-2">
+                <label className="sr-only" htmlFor="lead-company">Company</label>
+                <input id="lead-company" type="text" maxLength={200} placeholder="Company" value={orgDraft.company} onChange={(e) => setOrgDraft({ ...orgDraft, company: e.target.value })}
+                  className="min-w-0 flex-[2] rounded border border-line px-2 py-1 text-[13px] text-ink" />
+                <label className="sr-only" htmlFor="lead-city">City</label>
+                <input id="lead-city" type="text" maxLength={200} placeholder="City" value={orgDraft.city} onChange={(e) => setOrgDraft({ ...orgDraft, city: e.target.value })}
+                  className="min-w-0 flex-1 rounded border border-line px-2 py-1 text-[13px] text-ink" />
+                <label className="sr-only" htmlFor="lead-state">State</label>
+                <input id="lead-state" type="text" maxLength={40} placeholder="State" value={orgDraft.state} onChange={(e) => setOrgDraft({ ...orgDraft, state: e.target.value })}
+                  className="w-20 rounded border border-line px-2 py-1 text-[13px] text-ink" />
+                <button type="submit" disabled={saving} className="rounded bg-accent px-2.5 py-1 text-[12px] font-semibold text-white disabled:opacity-60">Save</button>
+                <button type="button" onClick={() => { setOrgDraft(null); setError(null); }} className="text-[12px] text-subtle underline hover:text-ink">Cancel</button>
+              </form>
+            )}
             <div className="flex gap-2 mt-1.5 flex-wrap">
               {l?.leadStatus && <span className="inline-block px-2 py-0.5 rounded text-[10px] font-medium tracking-wider bg-line text-muted">{l.leadStatus}</span>}
               {l?.primaryTrack && <span className="inline-block px-2 py-0.5 rounded text-[10px] font-medium tracking-wider bg-accent/15 text-accent">{l.primaryTrack}</span>}
