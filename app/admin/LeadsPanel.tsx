@@ -672,7 +672,8 @@ export default function LeadsPanel() {
         </div>
       )}
 
-      {profileId && <LeadProfile leadId={profileId} onClose={() => setProfileId(null)} />}
+      {/* Reload the directory when a profile closes, so a correction made there shows in the list. */}
+      {profileId && <LeadProfile leadId={profileId} onClose={() => { setProfileId(null); setReloadKey((k) => k + 1); }} />}
     </div>
   );
 }
