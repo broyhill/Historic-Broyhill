@@ -6,7 +6,11 @@ import { LEAD_EXTRAS, leadExtras, leadTags } from "@/lib/lead-extras";
 // value contains a comma, quote, or newline. Null/undefined become empty.
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) return "";
-  const s = String(value);
+  let s = String(value);
+  // A text cell that a spreadsheet would run as a formula gets a leading
+  // apostrophe so it opens as text. Plain phone numbers and negative numbers
+  // (which also start with + or -) are left alone.
+  if (typeof value === "string" && (/^[=@\t\r]/.test(s) || (/^[+-]/.test(s) && !/^[+-][\d\s().-]*$/.test(s)))) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

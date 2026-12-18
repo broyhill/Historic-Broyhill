@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { buildLeadWhere, LEAD_SELECT } from "@/lib/leads-query";
+import { leadExtras, leadTags } from "@/lib/lead-extras";
 
 // Lead directory for the Operations Console. Auth is enforced by middleware
 // (every /api/admin/* path requires an admin session).
@@ -45,7 +46,9 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
-      leads,
+      // The directory only needs the address, link and tag details, so the
+      // rest of each lead's customFields stays on the profile endpoint.
+      leads: leads.map((l) => ({ ...l, customFields: { ...leadExtras(l.customFields), tags: leadTags(l.customFields) } })),
       tracks: trackRows.map((r) => r.primaryTrack).filter(Boolean),
       statuses: statusRows.map((r) => r.leadStatus).filter(Boolean),
       tags: Array.from(tagSet).sort((a, b) => a.localeCompare(b)),
