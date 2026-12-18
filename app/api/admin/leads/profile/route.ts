@@ -128,12 +128,11 @@ export async function PATCH(request: Request) {
       }
     }
 
-    // `company`, `city` and `state` replace that field; null or "" clears it
-    // (used to blank junk values such as the text "null" left by an import).
-    const plain: Record<string, string | null> = {};
+    // `company`, `city` and `state` replace that field with a researched value.
+    // They cannot be emptied here: a wrong value is corrected, never blanked.
+    const plain: Record<string, string> = {};
     for (const key of ["company", "city", "state"] as const) {
       if (body[key] === undefined) continue;
-      if (body[key] === null || body[key] === "") { plain[key] = null; continue; }
       const next = typeof body[key] === "string" ? body[key].replace(/\s+/g, " ").trim() : "";
       if (!next || next.length > 200) return NextResponse.json({ error: `Enter a valid ${key}.` }, { status: 400 });
       plain[key] = next;
