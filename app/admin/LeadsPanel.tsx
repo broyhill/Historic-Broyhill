@@ -5,6 +5,7 @@ import { linkedinHref } from "@/lib/linkedin";
 import { tierFromScore } from "@/lib/lead-score";
 import { parseCsv, mapRowsToLeads, type MappedLead } from "@/lib/csv";
 import LeadProfile from "./LeadProfile";
+import { LEAD_EXTRAS, leadExtras } from "@/lib/lead-extras";
 
 interface Lead {
   id: string;
@@ -26,6 +27,7 @@ interface Lead {
   leadSource: string;
   estimatedValue: number | null;
   createdAt: string;
+  customFields?: unknown;
 }
 
 type SortKey = "firstName" | "lastName" | "name" | "company" | "leadScore" | "primaryTrack" | "createdAt";
@@ -42,6 +44,8 @@ export default function LeadsPanel() {
   const [profileId, setProfileId] = useState<string | null>(null);
   const [tracks, setTracks] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [tag, setTag] = useState("ALL");
   const [loading, setLoading] = useState(true);
 
   const [q, setQ] = useState("");
@@ -239,8 +243,9 @@ export default function LeadsPanel() {
     if (status !== "ALL") p.set("status", status);
     if (gap !== "ALL") p.set("gap", gap);
     if (business !== "ALL") p.set("business", business);
+    if (tag !== "ALL") p.set("tag", tag);
     return p.toString();
-  }, [debouncedQ, track, status, gap, business]);
+  }, [debouncedQ, track, status, gap, business, tag]);
 
   useEffect(() => {
     let cancelled = false;
@@ -255,6 +260,7 @@ export default function LeadsPanel() {
         if (data.leads) setLeads(data.leads);
         if (data.tracks) setTracks(data.tracks);
         if (data.statuses) setStatuses(data.statuses);
+        if (data.tags) setTags(data.tags);
         if (data.businesses) setBusinesses(data.businesses);
       })
       .catch((e) => console.error(e))
@@ -354,6 +360,12 @@ export default function LeadsPanel() {
           <option value="ALL">All interests</option>
           {tracks.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
+        {tags.length > 0 && (
+          <select value={tag} onChange={(e) => setTag(e.target.value)} className="ins-input rounded-md px-3 py-2.5 text-xs" title="Show one category of contact">
+            <option value="ALL">All tags</option>
+            {tags.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        )}
         <select value={status} onChange={(e) => setStatus(e.target.value)} className="ins-input rounded-md px-3 py-2.5 text-xs">
           <option value="ALL">All statuses</option>
           {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -535,6 +547,8 @@ export default function LeadsPanel() {
                 <th className={thSort} onClick={() => toggleSort("lastName")}>Last Name{arrow("lastName")}</th>
                 <th className={thSort} onClick={() => toggleSort("company")}>Company{arrow("company")}</th>
                 <th className={th}>Contact</th>
+                <th className={th}>Address</th>
+                <th className={th}>Web &amp; social</th>
                 <th className={thSort} onClick={() => toggleSort("primaryTrack")}>Interest{arrow("primaryTrack")}</th>
                 <th className={`${thSort} text-right`} onClick={() => toggleSort("leadScore")}>Score{arrow("leadScore")}</th>
                 <th className={th}>Status</th>
@@ -566,6 +580,31 @@ export default function LeadsPanel() {
                       )}
                     </div>
                   </td>
+                  {(() => {
+                    const x = leadExtras(l.customFields);
+                    const cityLine = [[l.city, l.state].filter(Boolean).join(", "), x.zip].filter(Boolean).join(" ");
+                    const links = LEAD_EXTRAS.filter((e) => e.url && x[e.key]);
+                    return (
+                      <>
+                        <td className={td}>
+                          <div className="flex flex-col gap-0.5">
+                            {x.streetAddress && <span className="text-ink">{x.streetAddress}</span>}
+                            {cityLine && <span className="text-subtle">{cityLine}</span>}
+                            {x.county && <span className="text-subtle">{x.county} County</span>}
+                            {!x.streetAddress && !cityLine && !x.county && <span className="text-subtle">—</span>}
+                          </div>
+                        </td>
+                        <td className={td} onClick={(e) => e.stopPropagation()}>
+                          <div className="flex flex-col gap-0.5">
+                            {links.map((e) => (
+                              <a key={e.key} href={x[e.key]} target="_blank" rel="noopener noreferrer" className="text-info hover:underline">{e.label} ↗</a>
+                            ))}
+                            {links.length === 0 && <span className="text-subtle">—</span>}
+                          </div>
+                        </td>
+                      </>
+                    );
+                  })()}
                   <td className={`${td} text-muted`}>{l.primaryTrack}</td>
                   <td className={`${td} text-right`}>
                     <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide ${TIER_CHIP[tierFromScore(l.leadScore)]}`}>
@@ -608,7 +647,7 @@ export default function LeadsPanel() {
 
             <div className="rounded-md border border-line bg-canvas p-3 space-y-1.5">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-subtle mb-1">Detected columns</div>
-              {(["email", "name", "company", "phone", "linkedin"] as const).map((f) => (
+              {(["email", "name", "company", "phone", "linkedin", "city", "state", "details", "tags"] as const).map((f) => (
                 <div key={f} className="flex items-center justify-between text-xs">
                   <span className="text-muted capitalize">{f}</span>
                   <span className={preview.columns[f] ? "text-ink font-medium" : "text-faint"}>

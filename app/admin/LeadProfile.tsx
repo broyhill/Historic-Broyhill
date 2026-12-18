@@ -172,6 +172,9 @@ export default function LeadProfile({ leadId, onClose }: { leadId: string; onClo
     cf.instagramUrl ? { label: "Instagram", url: cf.instagramUrl } : null,
     cf.twitterUrl ? { label: "X / Twitter", url: cf.twitterUrl } : null,
     cf.websiteUrl ? { label: "Website", url: cf.websiteUrl } : null,
+    cf.tiktokUrl ? { label: "TikTok", url: cf.tiktokUrl } : null,
+    cf.pinterestUrl ? { label: "Pinterest", url: cf.pinterestUrl } : null,
+    cf.youtubeUrl ? { label: "YouTube", url: cf.youtubeUrl } : null,
   ].filter(Boolean) as { label: string; url: string }[];
 
   const chips = (items: string[]) => (
