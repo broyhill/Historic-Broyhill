@@ -79,10 +79,12 @@ export async function GET(request: Request) {
   }
 }
 
-// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email?, name? }
+// Inline edits from the profile modules. PATCH { id, customFields?, notes?, email?, name?, linkedinId? }
 // merges the given keys into lead.customFields (null deletes a key) so the
 // enrichment modules stay revisable by hand. `email` replaces the contact's
 // address; it must be a valid address that no other contact already uses.
+// `linkedinId` sets the contact's LinkedIn profile link (the column the lead list
+// and export show); it must be a linkedin.com/in/... address, and null clears it.
 export async function PATCH(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
@@ -113,6 +115,19 @@ export async function PATCH(request: Request) {
       email = next;
     }
 
+    let linkedinId: string | null | undefined;
+    if (body.linkedinId !== undefined) {
+      if (body.linkedinId === null || body.linkedinId === "") {
+        linkedinId = null;
+      } else {
+        const next = typeof body.linkedinId === "string" ? body.linkedinId.trim() : "";
+        if (next.length > 300 || !/^https:\/\/(?:[\w-]+\.)?linkedin\.com\/in\/[\w%._-]+\/?$/i.test(next)) {
+          return NextResponse.json({ error: "Enter a LinkedIn profile link (https://www.linkedin.com/in/...)." }, { status: 400 });
+        }
+        linkedinId = next;
+      }
+    }
+
     // `name` replaces the display name and re-splits it into its parts.
     let nameData: Record<string, string | null> = {};
     if (body.name !== undefined) {
@@ -126,6 +141,7 @@ export async function PATCH(request: Request) {
       where: { id },
       data: {
         ...(email ? { email } : {}),
+        ...(linkedinId !== undefined ? { linkedinId } : {}),
         ...nameData,
         customFields: base as Prisma.InputJsonValue,
         ...(typeof body.notes === "string" ? { notes: body.notes.slice(0, 5000) } : {}),
