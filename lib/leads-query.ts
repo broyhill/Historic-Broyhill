@@ -60,4 +60,6 @@ export const LEAD_SELECT = {
   estimatedValue: true,
   createdAt: true,
   businessId: true,
+  // Address and social details (see lib/lead-extras.ts) live in here.
+  customFields: true,
 } satisfies Prisma.LeadProfileSelect;

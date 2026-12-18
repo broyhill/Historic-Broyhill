@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { LEAD_EXTRAS, cleanLeadExtra, type LeadExtraKey } from "@/lib/lead-extras";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEFAULT_TRACK = "Client List";
@@ -10,6 +12,22 @@ interface IncomingLead {
   company?: string | null;
   phone?: string | null;
   linkedinId?: string | null;
+  city?: string | null;
+  state?: string | null;
+  // New rows only: the interest, status and source to file the lead under.
+  track?: string | null;
+  status?: string | null;
+  source?: string | null;
+  notes?: string | null;
+  // Address and social details, keyed as in lib/lead-extras.ts.
+  extras?: Partial<Record<LeadExtraKey, string | null>> | null;
+}
+
+// A short plain label (interest, status, source); anything else is dropped.
+function label(value: unknown, max = 60): string | null {
+  if (typeof value !== "string") return null;
+  const v = value.replace(/\s+/g, " ").trim();
+  return v && v.length <= max ? v : null;
 }
 
 // Bulk importer for the lead directory. Load-only: it upserts LeadProfile
@@ -44,6 +62,15 @@ export async function POST(request: Request) {
         company: r.company?.toString().trim() || null,
         phone: r.phone?.toString().trim() || null,
         linkedinId: r.linkedinId?.toString().trim() || null,
+        city: label(r.city, 80),
+        state: label(r.state, 40),
+        track: label(r.track),
+        status: label(r.status, 30)?.toUpperCase().replace(/[^A-Z_]/g, "_") || null,
+        source: label(r.source, 30)?.toUpperCase().replace(/[^A-Z_]/g, "_") || null,
+        notes: typeof r.notes === "string" ? r.notes.trim().slice(0, 5000) || null : null,
+        extras: Object.fromEntries(
+          LEAD_EXTRAS.map((e) => [e.key, cleanLeadExtra(e.key, r.extras?.[e.key])]).filter(([, v]) => v)
+        ),
       });
     }
     const cleaned = Array.from(byEmail.values());
@@ -54,9 +81,18 @@ export async function POST(request: Request) {
     // Which of these emails already exist?
     const existing = await prisma.leadProfile.findMany({
       where: { email: { in: cleaned.map((l) => l.email) } },
-      select: { email: true },
+      select: { email: true, customFields: true },
     });
     const existingSet = new Set(existing.map((e) => e.email));
+    // Extras merge into whatever the lead already carries; they never replace it.
+    const existingFields = new Map(existing.map((e) => [e.email, e.customFields]));
+    const mergedFields = (l: (typeof cleaned)[number]): Prisma.InputJsonValue | undefined => {
+      const extras = (l.extras || {}) as Record<string, string>;
+      if (Object.keys(extras).length === 0) return undefined;
+      const prev = existingFields.get(l.email);
+      const base = prev && typeof prev === "object" && !Array.isArray(prev) ? (prev as Record<string, unknown>) : {};
+      return { ...base, ...extras } as Prisma.InputJsonValue;
+    };
     const toCreate = cleaned.filter((l) => !existingSet.has(l.email)).length;
     const toUpdate = cleaned.length - toCreate;
 
@@ -81,6 +117,9 @@ export async function POST(request: Request) {
               ...(l.company ? { company: l.company } : {}),
               ...(l.phone ? { phone: l.phone } : {}),
               ...(l.linkedinId ? { linkedinId: l.linkedinId } : {}),
+              ...(l.city ? { city: l.city } : {}),
+              ...(l.state ? { state: l.state } : {}),
+              ...(mergedFields(l) ? { customFields: mergedFields(l) } : {}),
             },
             create: {
               businessId: business.id,
@@ -89,10 +128,14 @@ export async function POST(request: Request) {
               company: l.company,
               phone: l.phone,
               linkedinId: l.linkedinId,
+              city: l.city,
+              state: l.state,
+              notes: l.notes,
+              ...(mergedFields(l) ? { customFields: mergedFields(l) } : {}),
               leadScore: 0,
-              leadStatus: "CLIENT",
-              primaryTrack: DEFAULT_TRACK,
-              leadSource: "IMPORT",
+              leadStatus: l.status || "CLIENT",
+              primaryTrack: l.track || DEFAULT_TRACK,
+              leadSource: l.source || "IMPORT",
             },
           })
         )

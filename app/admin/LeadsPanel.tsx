@@ -5,6 +5,7 @@ import { linkedinHref } from "@/lib/linkedin";
 import { tierFromScore } from "@/lib/lead-score";
 import { parseCsv, mapRowsToLeads, type MappedLead } from "@/lib/csv";
 import LeadProfile from "./LeadProfile";
+import { LEAD_EXTRAS, leadExtras } from "@/lib/lead-extras";
 
 interface Lead {
   id: string;
@@ -26,6 +27,7 @@ interface Lead {
   leadSource: string;
   estimatedValue: number | null;
   createdAt: string;
+  customFields?: unknown;
 }
 
 type SortKey = "firstName" | "lastName" | "name" | "company" | "leadScore" | "primaryTrack" | "createdAt";
@@ -535,6 +537,8 @@ export default function LeadsPanel() {
                 <th className={thSort} onClick={() => toggleSort("lastName")}>Last Name{arrow("lastName")}</th>
                 <th className={thSort} onClick={() => toggleSort("company")}>Company{arrow("company")}</th>
                 <th className={th}>Contact</th>
+                <th className={th}>Address</th>
+                <th className={th}>Web &amp; social</th>
                 <th className={thSort} onClick={() => toggleSort("primaryTrack")}>Interest{arrow("primaryTrack")}</th>
                 <th className={`${thSort} text-right`} onClick={() => toggleSort("leadScore")}>Score{arrow("leadScore")}</th>
                 <th className={th}>Status</th>
@@ -566,6 +570,31 @@ export default function LeadsPanel() {
                       )}
                     </div>
                   </td>
+                  {(() => {
+                    const x = leadExtras(l.customFields);
+                    const cityLine = [[l.city, l.state].filter(Boolean).join(", "), x.zip].filter(Boolean).join(" ");
+                    const links = LEAD_EXTRAS.filter((e) => e.url && x[e.key]);
+                    return (
+                      <>
+                        <td className={td}>
+                          <div className="flex flex-col gap-0.5">
+                            {x.streetAddress && <span className="text-ink">{x.streetAddress}</span>}
+                            {cityLine && <span className="text-subtle">{cityLine}</span>}
+                            {x.county && <span className="text-subtle">{x.county} County</span>}
+                            {!x.streetAddress && !cityLine && !x.county && <span className="text-subtle">—</span>}
+                          </div>
+                        </td>
+                        <td className={td} onClick={(e) => e.stopPropagation()}>
+                          <div className="flex flex-col gap-0.5">
+                            {links.map((e) => (
+                              <a key={e.key} href={x[e.key]} target="_blank" rel="noopener noreferrer" className="text-info hover:underline">{e.label} ↗</a>
+                            ))}
+                            {links.length === 0 && <span className="text-subtle">—</span>}
+                          </div>
+                        </td>
+                      </>
+                    );
+                  })()}
                   <td className={`${td} text-muted`}>{l.primaryTrack}</td>
                   <td className={`${td} text-right`}>
                     <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold tracking-wide ${TIER_CHIP[tierFromScore(l.leadScore)]}`}>
