@@ -29,6 +29,9 @@ function hasSmsConsent(lead: { customFields: unknown }): boolean {
   const tags = lead.customFields && typeof lead.customFields === "object" && !Array.isArray(lead.customFields)
     ? (lead.customFields as Record<string, any>).tags
     : null;
+  // Tags are a plain string from the capture form, or a list once a contact
+  // has been imported or tagged by hand; the opt-in counts in either shape.
+  if (Array.isArray(tags)) return tags.some((t) => typeof t === "string" && /sms\s*opt-?in/i.test(t));
   return typeof tags === "string" && /sms\s*opt-?in/i.test(tags);
 }
 

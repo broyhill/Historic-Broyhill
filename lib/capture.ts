@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { claudeEnabled, claudeJson } from '@/lib/ai';
 
@@ -111,18 +112,47 @@ ${EMAIL_SIGNATURE}`;
       }
     }
 
-    // Save Lead Profile in Database
+    // Save Lead Profile in Database. A returning contact keeps what the record
+    // already holds: the form only overwrites a field it actually supplied, its
+    // notes are added under the existing ones, and only the tags inside
+    // customFields change (address, social links and enrichment stay).
+    const existing = await prisma.leadProfile.findUnique({
+      where: { email },
+      select: { customFields: true, notes: true },
+    });
+    const formName = `${body.first_name || ''} ${body.last_name || ''}`.trim() || (typeof body.name === 'string' ? body.name.trim() : '');
+    const prevFields = existing?.customFields && typeof existing.customFields === 'object' && !Array.isArray(existing.customFields)
+      ? (existing.customFields as Record<string, unknown>) : {};
+    // Imported and hand-edited tags are a list; keep it a list and add the
+    // form's tags to it. Otherwise tags stay the plain string they always were.
+    // Text-message consent is never carried over: an earlier opt-in is dropped
+    // from the list, so the contact is opted in only if this form says so.
+    const SMS_OPT_IN = /sms\s*opt-?in/i;
+    const mergedTags = Array.isArray(prevFields.tags)
+      ? Array.from(new Set([
+          ...prevFields.tags
+            .filter((t): t is string => typeof t === 'string' && !!t.trim())
+            .map((t) => t.trim())
+            .filter((t) => !SMS_OPT_IN.test(t)),
+          ...String(tags).split(',').map((t) => t.trim()).filter(Boolean),
+        ]))
+      : tags;
+    const stamp = new Date().toISOString().slice(0, 10);
+    const mergedNotes = existing?.notes?.trim()
+      ? `${existing.notes.trim()}\n\n[Inquiry ${stamp}] ${notes}`
+      : notes;
+
     const lead = await prisma.leadProfile.upsert({
       where: { email },
       update: {
-        name,
-        company,
-        phone,
-        linkedinId,
+        ...(formName ? { name: formName } : {}),
+        ...(body.company ? { company } : {}),
+        ...(phone ? { phone } : {}),
+        ...(linkedinId ? { linkedinId } : {}),
         leadScore,
         primaryTrack,
-        notes,
-        customFields: { tags }
+        ...(notes ? { notes: mergedNotes } : {}),
+        customFields: { ...prevFields, tags: mergedTags } as Prisma.InputJsonValue,
       },
       create: {
         businessId: business.id,
@@ -163,7 +193,9 @@ ${EMAIL_SIGNATURE}`;
 
     return NextResponse.json({
       success: true,
-      lead: { id: lead.id, email: lead.email, name: lead.name, score: lead.leadScore },
+      // Echo the name this form sent, never the stored one: the public form
+      // must not reveal who an email address belongs to.
+      lead: { id: lead.id, email: lead.email, name, score: lead.leadScore },
       stagedCampaignId: campaign.id
     }, { status: 200 });
   } catch (error: any) {
